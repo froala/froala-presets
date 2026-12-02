@@ -1,0 +1,14 @@
+/* ===== toolbar-fit.css. What ToolbarFit (toolbar-fit.js) needs to measure and move the row: one row that never wraps or
+   shrinks, More and its panel under it, the groups that left, and the extra groups hidden while the window does not show its
+   extras (show-all). The build adds it for every preset that lists toolbar-fit; the preset's own sheet gives them their look. ===== */
+.studio-toolbar .fr-toolbar{display:flex!important;flex-wrap:nowrap;align-items:center}
+.studio-toolbar .fr-toolbar.fr-top{position:relative!important}
+.studio-toolbar .fr-toolbar > :is(.fr-newline, .fr-more-toolbar){display:none!important}
+.studio-toolbar .fr-toolbar .fr-btn-grp{flex:none;float:none!important}
+.studio-toolbar .fr-toolbar > *{flex-shrink:0!important}
+.studio:not(.show-all) .studio-toolbar .fr-btn-grp.tb-all{display:none!important}
+.studio-toolbar .fr-toolbar .fr-btn-grp.tb-gone{display:none!important}
+.studio-toolbar .fr-toolbar .tb-more[hidden]{display:none!important}
+.studio-toolbar .fr-toolbar .tb-panel{position:absolute;top:calc(100% + 6px);z-index:30;display:flex;flex-wrap:wrap;align-items:center}
+.studio-toolbar .fr-toolbar .tb-panel[hidden]{display:none!important}
+.studio-toolbar .fr-toolbar .tb-panel .fr-btn-grp{display:flex;flex-wrap:wrap;align-items:center;max-width:100%}

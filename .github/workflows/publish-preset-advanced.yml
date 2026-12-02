@@ -1,0 +1,33 @@
+name: Publish preset-advanced
+
+# Publishes @froala/preset-advanced to npm when a GitHub release tagged preset-advanced@<version> is published.
+# Needs the NPM_TOKEN repository secret, an npm token with publish rights to the @froala scope.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write # npm provenance
+
+jobs:
+  publish:
+    if: startsWith(github.event.release.tag_name, 'preset-advanced@')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/preset-advanced
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Check the tag matches package.json
+        run: |
+          want="preset-advanced@$(node -p "require('./package.json').version")"
+          test "${{ github.event.release.tag_name }}" = "$want" || { echo "Tag ${{ github.event.release.tag_name }} does not match $want"; exit 1; }
+      - run: npm install --no-audit --no-fund
+      - run: npm publish --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

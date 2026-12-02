@@ -1,0 +1,14 @@
+{
+  "name": "froala-presets",
+  "private": true,
+  "description": "Froala Editor presets, each published to npm as its own package from packages/.",
+  "license": "UNLICENSED",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "test": "npm test --workspaces",
+    "pack:check": "npm run pack:check --workspaces"
+  }
+}

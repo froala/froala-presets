@@ -1,0 +1,877 @@
+/* ===== The Advanced preset's window: title bar, menus, toolbar, page, panels, popups and layers, over the shell's own tokens
+   (src/presets/shared/shell/shell.css). The Demo page's own styles, the guided tour and its halo included, are in
+   src/overview/page.css. Rules that rely on Froala's markup or state classes carry a RELEASE CHECK. ===== */
+/* title bar, with the name, the menus and the document actions */
+.studio-bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 14px 6px}
+.doc-ic{display:grid;place-items:center;align-self:start;width:38px;height:38px;margin-top:2px;border-radius:9px;background:#0098F7;transition:background-color .2s var(--ease)}
+.doc-ic svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
+.doc-ic:hover{background:#33ADF9}
+.doc-head{min-width:0}
+.doc-line{display:flex;align-items:center;gap:8px;min-width:0}
+.doc-title{field-sizing:content;min-width:6ch;max-width:100%;margin-left:-7px;padding:2px 6px;border:1px solid transparent;border-radius:5px;background:none;font:700 18px/1.3 var(--font);color:var(--ink);text-overflow:ellipsis}
+.doc-title:hover{border-color:var(--paper-line)}
+.doc-title:focus-visible{outline:2px solid #0098F7;outline-offset:1px}
+.doc-title{cursor:text}
+.doc-title:focus{border-color:#0098F7;outline:0;box-shadow:0 0 0 3px var(--on)}
+.studio-tools{display:flex;align-items:center;gap:8px}
+/* menu bar, with icons, shortcuts and submenus */
+.menubar{display:flex;flex-wrap:wrap;margin:1px 0 0 -8px}
+.mb{position:relative}
+.mb-top{padding:4px 8px;border:0;border-radius:5px;background:none;font:500 14.5px/1.25 var(--font);color:var(--ink);cursor:pointer}
+.mb-top:hover{background:var(--hover)}
+.mb-top[aria-expanded="true"]{background:var(--on)}
+/* Menus are fixed to the screen and placed by shell/menus.js (placeMenu, placeSub); a long one scrolls inside itself. */
+.mb-menu{position:fixed;left:0;top:0;z-index:60;min-width:290px;overflow-y:auto;overscroll-behavior:contain;padding:6px 0;border-radius:10px;background:var(--paper);box-shadow:var(--lift)}
+.mi-wrap{position:relative}
+/* Insert, Table: Google Docs' grid of cells, its size under it (sizeGrid, shell/menus.js). */
+.mb-menu.mb-tgrid-menu{min-width:0;padding:8px 0}
+.mb-menu .mb-tgrid[role]{display:grid;justify-items:center;gap:10px;width:auto;padding:6px 12px 4px;cursor:default}
+.mb-menu .mb-tgrid[role]:is(:hover, :focus-visible){background:none}
+.mb-menu .mb-tgrid[role]:focus-visible .tg-cells>i.on{border-color:#0077C2}
+.tg-cells{display:grid;grid-template-columns:repeat(var(--cols,10),16px);gap:2px}
+.tg-cells>i{width:16px;height:16px;border:1px solid var(--tb-line);border-radius:3px;background:var(--paper);cursor:pointer}
+.tg-cells>i.on{border-color:#0098F7;background:color-mix(in srgb,#0098F7 20%,var(--paper))}
+.tg-size{font:600 13px/1 var(--font);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.mi-wrap > .mb-menu.stack{position:static;max-height:none!important;overflow:visible;min-width:0;margin:2px 10px 6px 18px;padding:4px 0;border-left:2px solid var(--paper-line);border-radius:0;box-shadow:none}
+.mb-menu [role^="menuitem"]{display:flex;align-items:center;gap:12px;width:100%;min-height:32px;padding:4px 16px;border:0;background:none;font:500 14px/1.2 var(--font);color:var(--ink);text-align:left;cursor:pointer}
+.mb-menu [role^="menuitem"]:hover,.mb-menu [role^="menuitem"]:focus-visible,.mb-menu [aria-expanded="true"]{background:var(--hover);outline:0}
+.mb-menu [role^="menuitem"]:focus-visible{box-shadow:inset 3px 0 0 #0098F7}
+.mb-menu [aria-disabled="true"]{opacity:.4;cursor:default}
+.mb-menu [aria-disabled="true"]:hover{background:none}
+.mi-ic{flex:none;width:18px;height:18px;color:var(--ink-2)}
+.mi-flag{flex:none;width:18px;font-size:16px;line-height:18px;text-align:center}
+.mi-t{flex:1;min-width:0}
+.mi-t small{display:block;margin-top:3px;font-size:12.5px;color:var(--ink-2)}
+svg.mi-ic,.mi-sub,.mb-menu .ck{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mi-x{flex:none;padding:1px 7px;border:1px solid rgb(21 182 155/.45);border-radius:999px;color:#0B7F6B;font:700 10.5px/1.5 var(--font);font-style:normal}
+.theme-dark .mi-x{color:#6FE3CC}
+.mb-menu kbd{flex:none;font:500 12.5px/1 var(--mono);color:var(--ink-2)}
+.kb-sym{display:inline-block;min-width:1.05em;font:500 14px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:center;vertical-align:-1px}
+.mi-sub{flex:none;width:16px;height:16px;color:var(--ink-2)}
+.mb-menu .ck{flex:none;width:18px;height:18px;stroke:#0098F7;stroke-width:2.4;opacity:0}
+.mb-menu [aria-checked="true"] .ck{opacity:1}
+.mb-menu [role="separator"]{height:1px;margin:6px 0;background:var(--paper-line)}
+.studio:not(.show-all) .sep-all{display:none}
+/* The toolbar. One light pill, crisp ink, steady label widths so nothing shifts as the caret moves.
+   RELEASE CHECK, toolbar markup down to the label widths: .fr-toolbar.fr-top, .fr-btn-grp, .fr-newline, .fr-more-toolbar, and
+   .fr-command.fr-btn with its fr-dropdown, fr-options, fr-selection, fr-active and fr-disabled classes and the caret Froala draws
+   as its ::after. */
+/* The placeholder's height while Froala swaps in its buttons (tools/qa/shifts.js). */
+.studio-toolbar{position:relative;z-index:5;min-height:51px;padding:2px 10px 8px;border-bottom:1px solid var(--paper-line);background:var(--paper)}
+.studio-toolbar .fr-toolbar{padding:2px 8px!important;border:0!important;border-radius:8px!important;background:var(--pill)!important;box-shadow:none!important;color:var(--tb-ink)}
+.studio-toolbar .fr-toolbar.fr-top{position:relative!important}
+.studio-toolbar .fr-toolbar .fr-btn-grp{margin:0 5px 0 0!important;padding-right:5px;background:linear-gradient(var(--tb-line),var(--tb-line)) right center/1px 18px no-repeat}
+/* One row (ToolbarFit, shell/toolbar-fit.js): the groups in order, More after the last one that fits, the mode menu at the right end. All
+   features' groups join the end of the row. The separator shows between groups only. */
+.studio-toolbar .fr-toolbar{display:flex!important;flex-wrap:nowrap;align-items:center}
+.studio-toolbar .fr-toolbar > :is(.fr-newline, .fr-more-toolbar){display:none!important}
+.studio-toolbar .fr-toolbar .fr-btn-grp{flex:none;float:none!important}
+.studio-toolbar .fr-toolbar .fr-btn-grp:is(.tb-last, :has([data-cmd="collabMode"])){background:none}
+/* Nothing in the row shrinks, the mode menu included, so a row too long for the window measures as too long, whatever width came before. */
+.studio-toolbar .fr-toolbar > *{flex-shrink:0!important}
+.studio-toolbar .fr-toolbar .fr-btn-grp:has([data-cmd="collabMode"]){margin:0 0 0 auto!important;padding:0}
+.studio:not(.show-all) .studio-toolbar .fr-btn-grp.tb-all{display:none!important}
+.studio-toolbar .fr-toolbar .fr-btn-grp.tb-gone{display:none!important}
+.studio-toolbar .fr-toolbar .tb-more{flex:none;display:grid;place-items:center;width:28px;height:30px;margin:3px 1px;padding:0;border:0;border-radius:6px;background:none;color:var(--tb-ink);cursor:pointer}
+.studio-toolbar .fr-toolbar .tb-more:hover{background:var(--hover)}
+.studio-toolbar .fr-toolbar .tb-more.fr-active{background:var(--on)}
+.studio-toolbar .fr-toolbar .tb-more svg{width:20px;height:20px;margin:0}
+.studio-toolbar .fr-toolbar .tb-more[hidden]{display:none!important}
+/* The More panel: the groups that left the row, in their order, under More and right aligned to it, wrapping when it must. */
+.studio-toolbar .fr-toolbar .tb-panel{position:absolute;top:calc(100% + 6px);z-index:30;display:flex;flex-wrap:wrap;align-items:center;row-gap:2px;padding:4px 8px;border-radius:8px;background:var(--paper);box-shadow:var(--lift)}
+.studio-toolbar .fr-toolbar .tb-panel[hidden]{display:none!important}
+.studio-toolbar .fr-toolbar .tb-panel .fr-btn-grp{display:flex;flex-wrap:wrap;align-items:center;max-width:100%}
+.studio-toolbar .fr-toolbar .fr-command.fr-btn{height:30px!important;margin:3px 1px!important;border-radius:6px!important;color:var(--tb-ink)!important}
+.studio-toolbar .fr-toolbar .fr-command.fr-btn:not(.fr-dropdown){width:28px!important;min-width:28px!important}
+.studio-toolbar .fr-toolbar .fr-command.fr-btn svg{margin:3px!important}
+.studio-toolbar .fr-toolbar .fr-command.fr-btn.fr-disabled{opacity:.38}
+.studio-toolbar .fr-toolbar .fr-command.fr-btn.fr-dropdown::after{top:13px!important;border-top-color:var(--tb-ink)!important;opacity:.75}
+/* A split button, as in Google Docs: the icon and its caret are two targets side by side, the caret narrow with a small light
+   triangle, and a little air after the pair. Its 3 pixel margins match every button's, so the
+   toolbar keeps its height. */
+.studio-toolbar .fr-toolbar .fr-command.fr-btn.fr-options{width:18px!important;min-width:18px!important;margin:3px 6px 3px 0!important}
+.studio-toolbar .fr-toolbar .fr-command.fr-btn.fr-options::after{right:5px!important;border-width:4px 4px 0!important;opacity:.6}
+/* Open, a dropdown's caret stays as it was, pointing down, as in Google Docs. Froala turns it up, which the split arrows' borders
+   left with nothing to draw. */
+.studio-toolbar .fr-toolbar .fr-command.fr-btn.fr-dropdown.fr-active::after{border-top:4px solid var(--tb-ink)!important;border-bottom:0!important}
+/* In the toolbar's lists the value in use has a soft grey fill and the item under the keyboard a deeper one, as in Google Docs; a
+   blue ring round a value read as a text field. High contrast mode keeps an outline.
+   RELEASE CHECK: .fr-dropdown-menu, .fr-dropdown-list and a.fr-command.fr-active. */
+#studio-toolbar .fr-dropdown-menu .fr-dropdown-list a.fr-command:not(.ov-look, [data-cmd="align"]).fr-active{background:color-mix(in srgb,var(--ink) 9%,transparent)!important;color:var(--ink)!important}
+#studio-toolbar .fr-dropdown-menu .fr-dropdown-list a.fr-command:focus{outline:0!important;box-shadow:none!important}
+#studio-toolbar .fr-dropdown-menu .fr-dropdown-list a.fr-command:not(.ov-look):focus-visible{outline:0!important;background:color-mix(in srgb,var(--ink) 16%,transparent)!important}
+#studio-toolbar .fr-dropdown-menu .fr-dropdown-list a.ov-look:focus-visible{outline:0!important;border-color:var(--ink-2)}
+@media (forced-colors:active){#studio-toolbar .fr-dropdown-menu .fr-dropdown-list a.fr-command:focus-visible{outline:2px solid CanvasText!important}}
+/* List styles as tiles (listLooks, shell/popups.js): numbers three to a row, bullets two, as Google Docs lays them out.
+   RELEASE CHECK: the li around each item of .fr-dropdown-list. */
+#studio-toolbar .fr-dropdown-menu .fr-dropdown-list:has(> li > .ov-look){display:grid;grid-template-columns:repeat(3,64px);gap:8px;padding:12px!important}
+#studio-toolbar .fr-dropdown-menu .fr-dropdown-list:has(> li > [data-cmd="formatUL"].ov-look){grid-template-columns:repeat(2,64px)}
+#studio-toolbar .fr-dropdown-list a.ov-look{display:flex!important;flex-direction:column;justify-content:center;gap:7px;height:64px!important;padding:0 9px!important;border:1px solid var(--tb-line);border-radius:6px;line-height:1!important}
+#studio-toolbar .fr-dropdown-list a.ov-look:hover{background:var(--hover)!important}
+#studio-toolbar .fr-dropdown-list a.ov-look.fr-active{border-color:#0098F7;background:var(--on)!important;box-shadow:inset 0 0 0 1px #0098F7}
+.ov-look-row{display:flex;align-items:center;gap:4px;padding-left:calc(var(--lv) * 8px);font:400 11px/1 Arial,Helvetica,sans-serif;color:var(--tb-ink)}
+.ov-look-row b{flex:none;font-weight:400}
+.ov-look-row i{flex:1;height:2px;border-radius:1px;background:currentcolor;opacity:.28}
+/* On a touch screen a split button's arrow is a 24 pixel target (WCAG 2.5.8). */
+@media (pointer:coarse), (max-width:640px){.studio-toolbar .fr-toolbar .fr-command.fr-btn.fr-options{width:24px!important;min-width:24px!important}}
+.studio-toolbar .fr-toolbar .fr-command.fr-btn:has(+ .fr-options){margin-right:0!important}
+/* Labels keep one width, so changing the style, font or size never moves the buttons after them. */
+.studio-toolbar .fr-toolbar .fr-btn.fr-selection > span{margin:6.5px 0!important;padding:0 8px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 14px/17px var(--font)!important;color:var(--tb-ink)}
+.studio-toolbar .fr-toolbar .fr-command.fr-btn[data-cmd="paragraphFormat"] > span{width:104px!important}
+.studio-toolbar .fr-toolbar .fr-command.fr-btn[data-cmd="fontFamily"] > span{width:92px!important}
+.studio-toolbar .fr-toolbar .fr-command.fr-btn[data-cmd="zoom"] > span{width:54px!important;padding:0 6px 0 8px!important}
+.studio-toolbar .fr-toolbar .fr-command.fr-btn[data-cmd="fontSize"]{padding:0!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tb-ink) 55%,transparent)}
+.studio-toolbar .fr-toolbar .fr-command.fr-btn[data-cmd="fontSize"] > span{width:38px!important;padding:0!important;text-align:center}
+.studio-toolbar .fr-toolbar .fr-command.fr-btn[data-cmd="fontSize"]::after{display:none}
+/* Short value lists read best centered. Zoom lines up at the left, Fit over the steps, as in Google Docs.
+   RELEASE CHECK: a dropdown's .fr-dropdown-menu right after its button. */
+.studio-toolbar [data-cmd="fontSize"] + .fr-dropdown-menu .fr-dropdown-list a{justify-content:center;text-align:center;padding:0 12px!important}
+.studio-toolbar [data-cmd="zoom"] + .fr-dropdown-menu{min-width:112px}
+.studio-toolbar [data-cmd="zoom"] + .fr-dropdown-menu .fr-dropdown-list a{justify-content:flex-start;text-align:left;padding:0 16px!important}
+.studio-toolbar [data-cmd="fontSize"] + .fr-dropdown-menu{min-width:72px}
+.tb-skel{display:flex;gap:8px;align-items:center;height:38px;margin-top:2px;padding:0 16px;border-radius:22px;background:var(--pill)}
+.tb-skel i{width:20px;height:20px;border-radius:5px;background:color-mix(in srgb,var(--ink-2) 14%,transparent)}
+.tb-skel i:nth-child(6n){margin-right:14px}
+/* The editor could not load: the toolbar's place says so, with a way to try again (loadFailed, shell/core.js). */
+.tb-fail{display:flex;align-items:center;gap:12px;min-height:38px;margin-top:2px;padding:4px 4px 4px 16px;border-radius:22px;background:#FFF4E5;color:#7A4100;font:700 14px/1.35 var(--font)}
+.theme-dark .tb-fail{background:#3A2A12;color:#FFD9A8}
+.tb-retry{flex:none;margin-left:auto;height:32px;padding:0 16px;border:0;border-radius:999px;background:#0098F7;color:#fff;font:800 14px/1 var(--font);cursor:pointer}
+.tb-retry:hover{background:#0086DA}
+.tb-retry:disabled{opacity:.6;cursor:progress}
+/* body. The outline closes to a pill on the canvas; the right rail is the folded AI chat's, with Comments and Variables (rightRail, shell/rail.js). */
+.studio-main{display:grid;grid-template-columns:var(--side) minmax(0,1fr);height:var(--studio-h)}
+/* The outline is a pill on the canvas while it is closed and the canvas's own colour while it is open, as Google Docs' tabs and
+   outlines: no column of its own. */
+.studio.no-side{--side:0px}
+.side{position:relative;display:flex;flex-direction:column;min-height:0;background:var(--canvas);overflow:hidden}
+.studio.no-side .side{overflow:visible;z-index:6}
+.side-rail{display:none}
+/* --fr-logo is the room Froala's license notice takes, its bar under the text, set by the host (src/overview/mount.js); every
+   control and panel of the window's own keeps clear of it (CLAUDE.md rule 10). */
+.studio.no-side .side-rail{position:absolute;left:12px;top:12px;display:flex}
+/* The outline's button lies over the canvas, and over the sheet's edge in a narrow window, so it is solid in both themes, in the
+   toolbar's own pill colour; nothing shows through it. */
+.side-pill{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 4px;border:0;border-radius:16px;background:var(--pill);font:700 13px/1 var(--font);color:var(--ink-2);cursor:pointer}
+/* Version history and Compare show a version, not the document, so the outline steps aside and Back has the corner. */
+/* The outline keeps its grid column, so the document stays in the second one, at no width.
+   RELEASE CHECK: fr-vh-view-active and fr-vh-compare-active on .fr-box. */
+.studio:has(.fr-box:is(.fr-vh-view-active,.fr-vh-compare-active)){--side:0px}
+.studio:has(.fr-box:is(.fr-vh-view-active,.fr-vh-compare-active)) .side{visibility:hidden}
+.side-pill:hover{background:color-mix(in srgb,var(--ink) 7%,var(--pill))}
+.side-pill:focus-visible{outline:2px solid #0098F7;outline-offset:1px}
+.side-pill svg{flex:none;box-sizing:content-box;width:16px;height:16px;padding:4px;border-radius:50%;background:color-mix(in srgb,var(--ink) 8%,var(--pill));fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.side-count:empty{display:none}
+.studio.no-side .side-panel{display:none}
+.side-panel{display:flex;flex-direction:column;flex:1;min-height:0}
+.side-head{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:10px 12px 4px}
+.side-head h2{margin:0 0 0 8px;font:800 14.5px/1.2 var(--font);color:var(--ink)}
+.side-head .icon-btn{width:32px;height:32px}
+.side-pane{flex:1;min-height:0;overflow:auto;padding:6px 10px 16px}
+/* The outline: one row per heading, indented by level, with a fold for headings that have smaller ones under them. */
+.outline{margin:0;padding:0;list-style:none}
+.outline .ol-i{display:flex;align-items:flex-start;gap:0;padding-left:calc(var(--d,0) * 14px)}
+.outline .ol-i a{flex:1;min-width:0;display:block;padding:6px 8px;border-radius:6px;overflow:hidden;font-size:14px;line-height:1.35;color:var(--ink-2);text-decoration:none;text-overflow:ellipsis;white-space:nowrap}
+.outline .ol-i a:hover{background:var(--hover);color:var(--ink)}
+.outline a.lv-h1{font-weight:800;color:var(--ink)}
+.outline a.lv-h2{font-weight:700}
+.outline a.lv-h3,.outline a.lv-h4{font-size:13.5px}
+/* The heading in view reads in blue, as in Google Docs' outline. */
+.outline .ol-i a.on{color:#0077C8}
+.studio.theme-dark .outline .ol-i a.on{color:#4DB8FF}
+.outline .ol-empty{padding:6px 8px;font-size:13.5px;line-height:1.5;color:var(--ink-2)}
+/* Pages: the sheet takes the paper size with one-inch margins, and a strip of the canvas between two pages makes each its own
+   sheet (paintPages, shell/pages.js, keeps the text out of the margins on either side of it).
+   RELEASE CHECK: .fr-box > .fr-wrapper and .fr-element. */
+.studio.pages .studio-body > .fr-box > .fr-wrapper{position:relative}
+.studio.pages .studio-body > .fr-box .fr-element{width:var(--paper-w,816px);max-width:none;min-height:var(--paper-h,1056px);margin:28px max(24px,calc((100% - var(--paper-w,816px)) / 2)) 48px;padding:var(--m-t,96px) var(--m-r,96px) var(--m-b,96px) var(--m-l,96px)!important;border-radius:2px}
+/* Page setup's page colour on the sheet, pageless background on the pageless sheet; the dark theme keeps its own dark sheet. */
+.studio.pages:not(.theme-dark) .studio-body > .fr-box .fr-element{background:var(--page-color,var(--paper))}
+.studio:not(.pages):not(.theme-dark) .studio-body > .fr-box .fr-element{background:var(--page-bg,var(--paper))}
+/* Each page end (paintPages): the bottom margin of one page and the top margin of the next in the sheet's colour, above the text,
+   inside its side borders, with the strip of canvas between them across the borders. A picture never runs taller than a page. */
+.pg-gap{position:absolute;z-index:2;background:var(--paper);pointer-events:none}
+.studio.pages:not(.theme-dark) .pg-gap{background:var(--page-color,var(--paper))}
+.pg-gap::before{content:"";position:absolute;left:calc(-1px - var(--bw,1px));right:calc(-1px - var(--bw,1px));top:calc(var(--strip,0px) - 8px);height:16px;box-sizing:border-box;border-block:1px solid var(--paper-line);background:var(--canvas)}
+.studio.pages .studio-body > .fr-box .fr-element :is(img,video){max-height:calc(var(--paper-h,1056px) - var(--m-t,96px) - var(--m-b,96px));object-fit:contain}
+/* Table cells sit at the top in Pages, as they print (printCss in shell/pages.js), unless a cell is set otherwise. */
+.studio.pages .studio-body > .fr-box .fr-element :is(td,th){vertical-align:top}
+/* The page's own parts in its margins (paintPages, shell/pages.js), above the sheet, which stacks at 2: the header and the footer in small
+   grey type, a click edits them; the page number at the header's end, top right; the watermark faint across the page, letting clicks through. */
+.pg-part{position:absolute;z-index:3;display:flex;align-items:center;gap:12px;font:400 calc(12px * var(--z,1))/1.4 Arial,Helvetica,sans-serif;color:var(--ink-2)}
+button.pg-part{margin:-4px -6px;padding:4px 6px;border:1px dashed transparent;border-radius:4px;background:none;text-align:left;cursor:text}
+button.pg-part:hover{border-color:var(--paper-line)}
+button.pg-part:focus-visible{outline:2px solid #0098F7;outline-offset:1px}
+.pg-part span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pg-num{flex:none;font-weight:700}
+.pg-part.pg-mark{height:0;justify-content:center;pointer-events:none}
+/* The short rule over the footnotes at the foot of a page (layPages), as the footnotes extension draws it at the end of the text. */
+.pg-part.pg-fn{height:0;pointer-events:none}
+.pg-fn i{flex:none;width:30%;border-top:1px solid currentColor;opacity:.5}
+.pg-mark span{flex:none;overflow:visible;transform:rotate(-35deg);font:700 calc(72px * var(--z,1))/1 Arial,Helvetica,sans-serif;color:color-mix(in srgb,var(--ink) 8%,transparent)}
+.studio-body{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--canvas)}
+/* Before Froala loads, the same page is painted behind the text, so nothing moves when the editor takes over.
+   RELEASE CHECK: Froala's frame, .fr-box > .fr-wrapper > .fr-element, which the rules down to the comments panel select by. */
+.studio-body > #studio-doc.doc{flex:1;overflow:auto;padding:100px max(44px,calc((100% - 816px) / 2 + 80px)) 64px;background:linear-gradient(var(--paper),var(--paper)) center 28px/min(816px,calc(100% - 48px)) 100% no-repeat local,var(--canvas);font-size:17px}
+.studio-body > .fr-box{flex:1;min-height:0;display:flex;flex-direction:row;border:0!important;border-radius:0!important}
+.studio-body > .fr-box > .fr-wrapper{flex:1;min-width:0;overflow:auto!important;border:0!important;border-radius:0!important;background:var(--canvas)!important}
+/* The page. Letter width, one inch of margin scaled to the screen, on a canvas like a word processor. Zoom scales the whole page.
+   It never gets narrower than 600px. A side panel that would leave less room narrows or lies over the page (fitSide,
+   shell/side-fit.js); only one a reader widened makes the canvas scroll sideways. */
+.studio-body > .fr-box .fr-element{box-sizing:border-box;width:clamp(600px,calc(100% - 48px),816px);min-height:1056px;margin:28px max(24px,calc((100% - 816px) / 2)) 48px;padding:72px 80px 88px!important;border:1px solid var(--paper-line);border-radius:2px;background:var(--paper);box-shadow:0 1px 2px rgb(16 24 40/.06),0 10px 30px -18px rgb(16 24 40/.18);font:400 17px/1.7 Arial,Helvetica,sans-serif!important;color:var(--ink)!important}
+.studio.theme-dark .fr-box .fr-element{box-shadow:0 10px 30px -18px rgb(0 0 0/.6)}
+@container studio (max-width:600px){.studio-body > .fr-box .fr-element{width:calc(100% - 24px);min-height:0;margin:12px auto 28px;padding:32px clamp(20px,6cqi,48px) 48px!important}.studio-body > #studio-doc.doc{padding:44px 32px 48px;background-position:center 12px;background-size:calc(100% - 24px) 100%}}
+/* A table wider than the page shrinks to it and wraps inside words when it must, as in Google Docs, instead of pushing the
+   page sideways. Only past what the cell padding allows does the canvas scroll. */
+.studio-body .fr-element :is(td, th){overflow-wrap:anywhere}
+/* A numbered or bulleted heading's marker takes the heading's size and weight, as Google Docs gives a list number the look of its
+   line. Froala puts the heading inside the list item, whose marker kept the body size. */
+.studio-body .fr-element li:has(> h1:first-child)::marker{font-size:32px;font-weight:900}
+.studio-body .fr-element li:has(> h2:first-child)::marker{font-size:28px;font-weight:900}
+.studio-body .fr-element li:has(> h3:first-child)::marker{font-size:20px;font-weight:900}
+.studio-body .fr-element li:has(> h4:first-child)::marker{font-weight:700}
+/* The document is in Arial, headings included, as a word processor starts. */
+.studio-body #studio-doc,.studio-body :is(#studio-doc, .fr-element) :is(h1,h2,h3,h4,h5,h6,p,li,td,th,blockquote){font-family:Arial,Helvetica,sans-serif}
+/* The comments panel beside the page. RELEASE CHECK: .fr-collab-panel and its --collapsed state. */
+.studio-body > .fr-box .fr-collab-panel{height:auto!important;max-height:none!important;border-left:1px solid var(--paper-line)}
+/* Collapsed, the panel is Froala's 64px rail of markers. It stays so only where the right rail is not set up (phones, Simple);
+   elsewhere rightRail hides it. The width a reader dragged it to waits for it to open again, and so does its resize handle. */
+.studio-body > .fr-box .fr-collab-panel.fr-collab-panel--collapsed{width:64px!important}
+.studio-body > .fr-box .fr-collab-panel.fr-collab-panel--collapsed > .st-grip{display:none}
+/* RELEASE CHECK, Froala 5.5. On a phone Froala makes the comments a sheet fixed to the window's foot, which in the studio came
+   out with no height, so Insert, Comment showed nothing. In a narrow studio they rise over the lower part of the page, inside
+   the editor, and scroll there; the AI chat does the same. */
+@container studio (max-width:600px){
+  .studio-body > .fr-box{position:relative;display:flex!important}
+  .studio-body > .fr-box > :is(.fr-collab-panel.fr-collab-panel-visible, .fr-ai-chat-panel){position:absolute!important;left:0!important;right:0!important;bottom:var(--fr-logo,0px)!important;top:auto!important;width:auto!important;height:62%!important;max-height:none!important;z-index:6;border-left:0!important;border-top:1px solid var(--paper-line);border-radius:14px 14px 0 0;box-shadow:0 -18px 40px -24px rgb(12 30 60/.45);overflow:auto}
+  .studio-body > .fr-box > :is(.fr-collab-panel, .fr-ai-chat-panel) > .st-grip{display:none}
+  /* Froala picks its phone sheet by the browser, so a narrow desktop window got the phone layout without the sheet's state,
+     which hid the comments. Without a state the panel shows its list as on a desktop. */
+  .studio-body > .fr-box > .fr-collab-panel:not([class*="--mobile-"], .fr-collab-panel--collapsed) .fr-collab-panel__header{display:flex}
+  .studio-body > .fr-box > .fr-collab-panel:not([class*="--mobile-"], .fr-collab-panel--collapsed) .fr-collab-panel__body{display:block}
+  /* Minimized, the chat folds to a bar along the foot of the page, as its header reads open: the sparkle, its name, and the
+     button that opens it again. Folded it was an empty sheet over half the page. */
+  .studio-body > .fr-box > .fr-ai-chat-panel.fr-ai-chat-panel--collapsed{height:auto!important;overflow:hidden}
+  .studio-body > .fr-box > .fr-ai-chat-panel--collapsed .fr-ai-chat-panel__rail{flex:1 1 auto;flex-direction:row;align-items:center;gap:10px;width:auto!important;height:auto;padding:8px 8px 8px 12px}
+  .studio-body > .fr-box > .fr-ai-chat-panel--collapsed .fr-ai-chat-panel__rail::after{content:"AI chat";order:1;flex:1;font:600 14px/1.2 Nunito,ui-sans-serif,system-ui,sans-serif;color:var(--ink)}
+  .studio-body > .fr-box > .fr-ai-chat-panel--collapsed .fr-ai-chat-panel__rail-expand{order:2;width:36px;height:36px}
+}
+/* Between a phone and a wide window (the guided tour open beside the studio, a laptop), a side panel beside the page squeezed the
+   text to a strip (the tour's Add a comment step). There the comments, Variables and the open chat lie over the right of the page, clear of
+   the 48 pixel rail, and the text keeps its width. The panel spans the box's grid, as an absolute grid item measures its width
+   against its own cell. RELEASE CHECK: .fr-collab-panel-visible, .fr-ai-chat-panel-visible and their --collapsed classes. */
+@container studio (min-width:601px) and (max-width:1000px){
+  .studio-body > .fr-box{position:relative}
+  .studio-body > .fr-box > :is(.fr-collab-panel.fr-collab-panel-visible:not(.fr-collab-panel--collapsed), .fr-ai-chat-panel.fr-ai-chat-panel-visible:not(.fr-ai-chat-panel--collapsed), .vr-panel:not([hidden])){position:absolute!important;grid-column:1/-1!important;grid-row:1/-1!important;top:0!important;bottom:0!important;left:auto!important;right:0;width:min(360px,70%)!important;max-width:none!important;z-index:6;background:var(--canvas);box-shadow:-18px 0 40px -24px rgb(16 24 40/.4)}
+  .studio-body > .fr-box:has(> .fr-ai-chat-panel--collapsed) > :is(.fr-collab-panel.fr-collab-panel-visible, .vr-panel){right:48px!important}
+  .studio-body > .fr-box > :is(.fr-collab-panel, .fr-ai-chat-panel) > .st-grip{display:none}
+}
+/* A wider window where a panel beside the page would leave it too little room (fitSide, shell/side-fit.js) lays the panel over the
+   page the same way. RELEASE CHECK: the same panel classes. */
+.studio-body > .fr-box.side-over{position:relative}
+.studio-body > .fr-box.side-over > :is(.fr-collab-panel.fr-collab-panel-visible:not(.fr-collab-panel--collapsed), .fr-ai-chat-panel.fr-ai-chat-panel-visible:not(.fr-ai-chat-panel--collapsed), .vr-panel:not([hidden])){position:absolute!important;grid-column:1/-1!important;grid-row:1/-1!important;top:0!important;bottom:0!important;left:auto!important;right:0;width:360px!important;max-width:none!important;z-index:6;background:var(--canvas);box-shadow:-18px 0 40px -24px rgb(16 24 40/.4)}
+.studio-body > .fr-box.side-over > .fr-ai-chat-panel.fr-ai-chat-panel-visible:not(.fr-ai-chat-panel--collapsed){width:408px!important}
+.studio-body > .fr-box.side-over:has(> .fr-ai-chat-panel--collapsed) > :is(.fr-collab-panel.fr-collab-panel-visible, .vr-panel){right:48px!important}
+.studio-body > .fr-box.side-over > :is(.fr-collab-panel, .fr-ai-chat-panel) > .st-grip{display:none}
+/* Froala fixes the chat panel to the height it opened at. It stretches with the window instead, in full screen too.
+   RELEASE CHECK: .fr-ai-chat-panel. */
+.studio-body > .fr-box .fr-ai-chat-panel{height:auto!important;align-self:stretch}
+.edge-btn{position:absolute;top:10px;right:10px;z-index:4;border:1px solid var(--paper-line);border-radius:8px;background:var(--paper)}
+.edge-btn[hidden]{display:none}
+/* Froala's bar under the text is where it shows its notices: Powered by Froala and the one-line license notice wherever the editor
+   runs without a license, whatever attribution says. It shows whenever it holds one (CLAUDE.md rule 10) and goes only when empty, as with a key.
+   RELEASE CHECK: Froala's notices are #fr-logo and [role="note"] in .fr-second-toolbar; tools/qa/overview.js checks that they show. */
+.studio .fr-second-toolbar:empty{display:none!important}
+/* Froala writes the notice in a dark gray of its own; on the dark paper it takes the window's ink, so it reads there too. */
+.studio.theme-dark .fr-second-toolbar [role="note"],.studio.theme-dark .fr-second-toolbar [role="note"] a{color:var(--ink)!important}
+/* The box lays its parts in a row (the text, then the side panels), where the bar would stand as a column beside the page. It sits
+   at the bottom left of the canvas instead, clear of the side panels, in the window's colours, with Froala's own logo unchanged. */
+.studio-body > .fr-box > .fr-second-toolbar:not(:empty){position:absolute;left:12px;bottom:12px;z-index:4;box-sizing:border-box;max-width:min(360px,calc(100% - 24px));margin:0;border:1px solid var(--paper-line);border-radius:10px;background:var(--paper);box-shadow:0 6px 18px -12px rgb(16 24 40/.35)}
+/* Images in the text get round corners. RELEASE CHECK: .fr-element. */
+.studio .fr-element img{border-radius:10px}
+/* Froala's image display classes: In line sits in the line of text, Break text stands on its own. The page's reset draws every image
+   as a block, which made In line look like nothing happened. RELEASE CHECK: fr-dii, fr-fil and fr-fir. */
+.studio .fr-element img.fr-dii{display:inline-block;vertical-align:bottom;max-width:calc(100% - 10px);margin:0 5px}
+.studio .fr-element img.fr-dii.fr-fil{float:left;margin:5px 12px 5px 0}
+.studio .fr-element img.fr-dii.fr-fir{float:right;margin:5px 0 5px 12px}
+/* A popup's dropdown buttons (image align, display, style) keep room for their caret beside the icon, which it overlapped.
+   RELEASE CHECK: .fr-popup .fr-buttons and its fr-dropdown and fr-selection buttons. */
+.fr-popup .fr-buttons .fr-command.fr-btn.fr-dropdown:not(.fr-selection){width:42px!important;padding:0 10px 0 0!important}
+.fr-popup .fr-buttons .fr-command.fr-btn.fr-dropdown:not(.fr-selection)::after{right:4px!important}
+/* A link box opened from the image popup sits close under its Back button, its field's label on the field's edge.
+   RELEASE CHECK: .fr-tabs and .fr-link-insert-layer. */
+.fr-popup .fr-buttons.fr-tabs + .fr-link-insert-layer{margin-top:8px!important}
+/* A row of tabs with one tab, the Demo's one list of emoji (emoticonsSet, editor.js), has nothing to choose, so it goes.
+   RELEASE CHECK: the setEmoticonCategory tabs and .fr-emoticon-container. */
+.fr-popup .fr-buttons.fr-tabs:has(> .fr-command[data-cmd="setEmoticonCategory"]:only-child){display:none}
+.fr-popup .fr-buttons.fr-tabs:has(> .fr-command[data-cmd="setEmoticonCategory"]:only-child) + .fr-emoticon-container{padding-top:12px!important}
+/* Headings get room above, so a section reads as a new section.
+   RELEASE CHECK: .fr-element, here and for the paragraph and inline styles under it. */
+.studio .fr-element > :is(h2,h3,h4):not(:first-child){margin-top:1.5em}
+.studio .fr-element > h3:not(:first-child),.studio .fr-element > h4:not(:first-child){margin-top:1.3em}
+.studio .fr-element .fr-lead{font-size:1.18em;line-height:1.55;color:var(--ink)}
+.studio .fr-element .fr-callout{padding:14px 18px;border-radius:10px;background:color-mix(in srgb,#0098F7 8%,var(--paper));border-left:3px solid #0098F7}
+.studio .fr-element .fr-fine{font-size:.86em;color:var(--ink-2)}
+.studio .fr-element .fr-mark{padding:0 2px;border-radius:2px;background:rgb(255 214 110/.6)}
+.studio .fr-element .fr-kbd{padding:1px 6px;border:1px solid var(--paper-line);border-bottom-width:2px;border-radius:5px;font:600 .82em var(--mono)}
+.studio .fr-element .fr-caps{font-variant:small-caps;letter-spacing:.04em}
+/* status bar */
+.studio-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;min-height:40px;padding:6px 16px;border-top:1px solid var(--paper-line);background:var(--paper-2);font-size:13.5px;color:color-mix(in srgb,var(--ink) 80%,var(--paper-2))}
+.studio-foot .tip{flex:1;min-width:0;color:var(--ink);font-weight:600;opacity:0;transition:opacity .3s}
+.studio-foot .tip.on{opacity:1}
+/* search the menus, and the word count, open over the window */
+.studio-layer{position:absolute;inset:0;z-index:80;display:grid;place-items:start center;padding:96px 16px 16px;background:rgb(7 9 13/.3)}
+.studio-layer[hidden]{display:none}
+.pal-box,.wc-box{width:min(560px,100%);border-radius:14px;background:var(--paper);box-shadow:var(--lift);color:var(--ink)}
+.pal-box{overflow:hidden}
+.pal-in:focus-within{box-shadow:inset 0 -2px 0 #0098F7}
+.pal-in{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--paper-line);color:var(--ink-2)}
+.pal-in svg{flex:none;width:20px;height:20px}
+.pal-in input{flex:1;min-width:0;border:0;outline:0;background:none;font:500 16px/1.4 var(--font);color:var(--ink)}
+.pal-list{max-height:min(420px,50vh);overflow:auto;margin:0;padding:6px;list-style:none}
+.pal-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 10px;border-radius:8px;cursor:pointer}
+.pal-list li span{grid-row:2;font-size:12.5px;color:var(--ink-2)}
+.pal-list li kbd{grid-row:1 / span 2;grid-column:2;align-self:center;font:500 12.5px/1 var(--mono);color:var(--ink-2)}
+.pal-list li:hover{background:var(--hover)}
+.pal-list [aria-selected="true"]{background:var(--on)}
+/* Menu search results are one line each, as Google Docs lists them: the item, then where it lives, then its keys. */
+#pal-list [aria-selected="true"]{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+#pal-list li{grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:10px;min-height:34px;padding:7px 10px;border-radius:6px}
+#pal-list li b{font:600 14px/1.3 var(--font)}
+#pal-list li span{grid-row:1;grid-column:2;overflow:hidden;font:500 12.5px/1.3 var(--font);text-overflow:ellipsis;white-space:nowrap}
+#pal-list li kbd{grid-row:1;grid-column:3}
+/* Search fields read at the menus' 14px; on touch screens and phones at 16px, which keeps iOS from zooming in. */
+.pal-in input,.tpl-box .pal-in input{font-size:14px}
+@media (pointer:coarse),(max-width:640px){.pal-in input,.tpl-box .pal-in input{font-size:16px}}
+/* Nothing found reads as one quiet line in the list's own size, in the menu search and the templates alike: a status line
+   under the list, which closes (paintPalette, shell/menu-search.js; paintTemplates, shell/templates.js). */
+.pal-none{margin:0;padding:18px 22px;font:500 14px/1.4 var(--font);color:var(--ink-2);cursor:default}
+.studio-layer.drop .pal-none{padding:16px 20px}
+.pal-none:empty{display:none}
+/* Templates: an icon, the name and one line on what it holds. */
+/* The template picker is a dropdown under its button: no dimmed backdrop, a menu's radius and lift.
+   RELEASE CHECK: the Templates button is a .fr-btn. */
+.studio-layer.drop{padding:0;background:none}
+#studio-toolbar .fr-btn.tb-open{background:var(--on)}
+.studio-layer.drop .tpl-box{position:absolute;border-radius:10px}
+/* Search the menus drops under the menu bar's start, small and without dimming the page, as Google Docs' does (placePalette). */
+.studio-layer.drop .pal-box{position:absolute;border-radius:10px}
+.studio-layer.drop .pal-in{padding:8px 12px;gap:8px}
+.studio-layer.drop .pal-in svg{width:18px;height:18px}
+.studio-layer.drop .pal-list{max-height:min(360px,calc(var(--studio-h) - 140px));padding:4px}
+.tpl-box .pal-in{padding:10px 14px}
+.tpl-box .pal-in input{font-size:15px}
+.studio-layer.drop .tpl-list{max-height:min(440px,calc(var(--studio-h) - 140px))}
+.tpl-list li{grid-template-columns:40px minmax(0,1fr);gap:1px 12px;padding:10px 12px}
+.tpl-list li b{grid-column:2;font:800 15px/1.3 var(--font);color:var(--ink)}
+.tpl-list li span{grid-column:2;grid-row:2}
+.tpl-ic{grid-row:1 / span 2;align-self:center;width:40px;height:40px;padding:8px;border-radius:9px;background:color-mix(in srgb,#0098F7 10%,var(--paper));fill:none;stroke:#006CB8;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.theme-dark .tpl-ic{stroke:#4DB8FF}
+.wc-box{width:min(380px,100%);padding:22px}
+.wc-box h2{margin:0 0 12px;font:800 17px/1.3 var(--font);color:var(--ink)}
+.wc-box dl{margin:0 0 18px}
+.wc-box dl div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--paper-line);font-size:14.5px}
+.wc-box dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+/* Dialog buttons are sized for a dialog, not for a page's call to action. */
+.nd-box p{margin:0 0 18px;font-size:14.5px;line-height:1.55;color:var(--ink-2)}
+/* The name a question asks for (Name current version): its label over a field in the window's type. */
+.nd-field{display:grid;gap:6px;margin:-6px 0 18px;font:700 13px/1.3 var(--font);color:var(--ink-2)}
+.nd-field[hidden]{display:none}
+.nd-field input{height:36px;padding:0 10px;border:1px solid var(--paper-line);border-radius:6px;background:var(--paper);font:500 14px/1 var(--font);color:var(--ink)}
+.nd-field input:focus-visible{outline:2px solid #0098F7;outline-offset:1px}
+@media (pointer:coarse),(max-width:640px){.nd-field input{font-size:16px}}
+.wc-box .btn{float:right;min-height:38px;padding:0 18px;border-radius:6px;font-size:15px}
+/* Froala's own panels. Two of its colors are lifted to meet AA contrast, and the dark editor gets matching panels.
+   RELEASE CHECK, comments and version history markup (.fr-collab-panel__toggle, the .fr-collab-card__ classes, the fr-vh-
+   classes) and dark-theme on .fr-popup. */
+.studio .fr-collab-panel__toggle{color:#0067B0!important}
+.studio .fr-collab-card__avatar{color:#0B6B5B!important}
+.studio.theme-dark .fr-collab-panel__toggle{color:#4DB8FF!important}
+.studio.theme-dark .fr-collab-card__avatar{color:#6FE3CC!important}
+.studio.theme-dark .fr-collab-card__content,.studio.theme-dark .fr-collab-panel__filter-option,.studio.theme-dark .fr-collab-card__name,.studio.theme-dark .fr-collab-card__avatar{color:var(--ink)!important}
+.studio.theme-dark .fr-collab-card__time{color:var(--ink-2)!important}
+.studio.theme-dark .fr-collab-card__view-all{color:#4DB8FF!important}
+.studio.theme-dark [class^="fr-vh-"],.studio.theme-dark [class*=" fr-vh-"]{background-color:var(--paper)!important;color:var(--ink)!important;border-color:var(--paper-line)!important}
+.studio.theme-dark [class*="fr-vh-"] svg{color:var(--ink)!important}
+.studio.theme-dark .frx-mention,.fr-popup.dark-theme .frx-mention{background:rgb(77 184 255/.16);color:#8FD0FF}
+.studio.theme-dark .frx-merge{background:rgb(43 196 168/.16);color:#6FE3CC}
+.studio.theme-dark .frx-toc{background:var(--paper-2);border-color:var(--paper-line)}
+.studio.theme-dark ul.frx-todo>li:not([data-checked="true"])::before{background:var(--paper);border-color:#6B7385}
+.studio.theme-dark ul.frx-todo>li[data-checked="true"]::before{border-color:#0098F7;background-color:#0098F7}
+/* smaller windows. The outline floats over the text when it is open. */
+@container studio (max-width:900px){.side .st-grip{display:none}.studio-main{grid-template-columns:0 minmax(0,1fr)}.side-panel{position:absolute;z-index:20;left:0;top:0;bottom:0;width:260px;border-right:1px solid var(--paper-line);background:var(--canvas);box-shadow:12px 0 40px -20px rgb(12 30 60/.4)}.side{overflow:visible;z-index:20}}
+/* Phones: the menu bar takes a row of its own under the name, so all seven menus are there (Format, Tools and Help used to be
+   cut), and a menu opens across the width of the editor instead of running off its edge. */
+@container studio (max-width:600px){
+  .studio-bar{row-gap:2px}
+  .doc-head{display:contents}
+  .studio-bar > .doc-ic{grid-column:1;grid-row:1}
+  .doc-line{grid-column:2;grid-row:1}
+  .studio-bar > .studio-tools{grid-column:3;grid-row:1}
+  .menubar{grid-column:1 / -1;grid-row:2;margin:0 -6px}
+  .menubar .mb{position:static}
+  .menubar .mb-top{padding:6px 6px;font-size:14px}
+  .menubar .mb > .mb-menu{min-width:0}
+  /* One row, so the page never moves. Characters are in Tools, Word count, and a message floats above. */
+  .studio-foot{position:relative;flex-wrap:nowrap}
+  .studio-foot > span:not(.tip){flex:none;white-space:nowrap}
+  .studio-foot #ov-chars{display:none}
+  .studio-foot .tip{position:absolute;inset:auto 8px calc(100% + 8px);z-index:30;padding:8px 12px;border:1px solid var(--paper-line);border-radius:10px;background:var(--paper);box-shadow:var(--lift);pointer-events:none}
+}
+@media (max-width:640px){.studio{--studio-h:clamp(528px,calc((100vh - 200px) * 1.1),704px)}}
+
+/* scrollbars in the window, thin and in the window's own colors, light and dark */
+.studio,.studio *{scrollbar-width:thin;scrollbar-color:#C3CDD9 transparent}
+.studio.theme-dark,.studio.theme-dark *{scrollbar-color:#4A5263 transparent}
+.studio ::-webkit-scrollbar{width:10px;height:10px}
+.studio ::-webkit-scrollbar-track{background:transparent}
+.studio ::-webkit-scrollbar-thumb{border:3px solid transparent;border-radius:999px;background:#C3CDD9 padding-box}
+.studio.theme-dark ::-webkit-scrollbar-thumb{background:#4A5263 padding-box}
+.studio ::-webkit-scrollbar-corner{background:transparent}
+
+/* Froala popups and menus opened from this window. RELEASE CHECK: .fr-table-size and the .fr-btn in AI Assist's close button. */
+.fr-popup:has(> .fr-table-size) > .fr-buttons{display:none!important}
+.fr-ai-assist-close-btn .fr-btn{display:grid!important;place-items:center!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important}
+.fr-ai-assist-close-btn .fr-btn svg{display:block;margin:0!important;width:16px!important;height:16px!important}
+/* the mode menu shows the mode's icon, as word processors do.
+   RELEASE CHECK: the collabMode button, its span and its .fr-dropdown-menu. */
+/* Froala pads the mode button 20px before the icon and 10px after the arrow. The two sides match instead. */
+.studio-toolbar .fr-toolbar .fr-command.fr-btn.fr-dropdown[data-cmd="collabMode"]{padding-left:11px!important;padding-right:28px!important}
+.studio-toolbar .fr-btn[data-cmd="collabMode"] > span{display:inline-flex!important;align-items:center;gap:7px}
+.studio-toolbar .fr-toolbar .fr-command.fr-btn.fr-dropdown[data-cmd="collabMode"] > span{padding-left:0!important}
+/* Its menu opens from the button's right edge, inside the window, not past it. */
+.studio-toolbar .fr-btn[data-cmd="collabMode"] + .fr-dropdown-menu{left:auto!important;right:8px!important}
+.studio-toolbar .fr-btn[data-cmd="collabMode"] > span::before{content:"";flex:none;width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4'/%3E%3C/svg%3E") center/16px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4'/%3E%3C/svg%3E") center/16px no-repeat}
+.studio-toolbar .fr-btn[data-cmd="collabMode"][data-mode="suggesting"] > span::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16v12H9l-5 4zM9 12h2l5-5-2-2-5 5z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16v12H9l-5 4zM9 12h2l5-5-2-2-5 5z'/%3E%3C/svg%3E")}
+.studio-toolbar .fr-btn[data-cmd="collabMode"][data-mode="viewing"] > span::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'/%3E%3C/svg%3E")}
+/* The signed-in user's face, an image the host sets as --face, shows in comments and presence instead of initials on a window
+   marked has-face (the Demo's, src/overview/page.css). .app-main lifts this over the home page's dark avatar rule, so the face
+   shows in dark mode too. RELEASE CHECK: the comments panel's avatar classes. */
+.studio.app-main.has-face :is(.fr-collab-card__avatar,.fr-collab-panel__collapsed-avatar,.fr-collab-avatar){color:transparent!important;font-size:0!important;background:var(--face) center/cover no-repeat!important;border-color:transparent!important}
+/* AI quick actions, under the chat's welcome note until the first message.
+   RELEASE CHECK: .fr-ai-chat-transcript, .fr-ai-chat-message and aria-busy on a reply in progress. */
+.ai-quick{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
+.aq-next{display:none}
+.fr-ai-chat-transcript:has(.fr-ai-chat-message) .ai-quick{flex-direction:row;flex-wrap:wrap;margin-top:14px}
+.fr-ai-chat-transcript:has(.fr-ai-chat-message) .ai-quick-h{width:100%}
+.fr-ai-chat-transcript:has(.fr-ai-chat-message) .aq-first{display:none}
+.fr-ai-chat-transcript:has(.fr-ai-chat-message) .aq-next{display:inline}
+.fr-ai-chat-transcript:has(.fr-ai-chat-message) .ai-quick-btn{width:auto;min-height:30px;padding:5px 11px;border-radius:999px;font-size:13px}
+.fr-ai-chat-transcript:has(.fr-ai-chat-message) .ai-quick-btn .mi-ic{display:none}
+.fr-ai-chat-transcript:has([aria-busy="true"]) .ai-quick{display:none}
+.ai-quick-h{display:flex;align-items:center;gap:8px;margin:0 0 2px;font:700 12.5px/1.2 var(--font);color:var(--ink-2)}
+.ai-quick-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:8px 12px;border:1px solid var(--paper-line);border-radius:8px;background:var(--paper);font:600 14px/1.25 var(--font);color:var(--ink);text-align:left;cursor:pointer}
+.ai-quick-btn:hover{border-color:#9DCBF2;background:color-mix(in srgb,#0098F7 5%,var(--paper))}
+.ai-quick-btn:focus-visible{outline:2px solid #0098F7;outline-offset:1px}
+.ai-quick-btn .mi-ic{width:17px;height:17px;color:#0077C8;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.theme-dark .ai-quick-btn .mi-ic{color:#4DB8FF}
+/* The drop zone, over the whole window while files from outside are dragged over it */
+.studio-drop{position:absolute;inset:0;z-index:60;display:none;place-items:center;border:2px dashed #0098F7;border-radius:14px;background:rgb(0 152 247/.07);pointer-events:none}
+.studio.dropping .studio-drop{display:grid}
+.studio-drop p{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:16px 26px;border-radius:12px;background:var(--paper);box-shadow:var(--lift);text-align:center}
+.studio-drop b{font:800 16px/1.3 var(--font);color:var(--ink)}
+.studio-drop span{font-size:14px;color:var(--ink-2)}
+/* Full screen. The window covers the page, the page stops scrolling, and Froala's popups sit above the window.
+   RELEASE CHECK: Froala's popups and windows as children of the body with fr- classes. */
+html.studio-full{overflow:hidden}
+.studio.is-full{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;border:0;border-radius:0;box-shadow:none}
+.studio.is-full .studio-main{flex:1;min-height:0;height:auto}
+html.studio-full body > [class*="fr-"]{z-index:1001!important}
+#btn-full .full-out,#btn-full[aria-pressed="true"] .full-in{display:none}
+#btn-full[aria-pressed="true"] .full-out{display:inline}
+/* Dark theme, the last Froala surfaces. The accent tokens travel with the window, so menus inside it use the dark accent.
+   RELEASE CHECK: .fr-cloud-icon, .fr-toast--error, .fr-page-break-label and the fr-vh- avatar classes. */
+.studio.theme-dark,.studio.theme-dark :is(.fr-toolbar,.fr-box,.fr-dropdown-menu){--fr-accent:#4DB8FF;--fr-on:color-mix(in srgb,#0098F7 24%,transparent);--fr-hover:color-mix(in srgb,#E6E9EF 7%,transparent)}
+.studio.theme-dark .fr-cloud-icon,.fr-popup.dark-theme .fr-cloud-icon{background:transparent!important}
+.studio.theme-dark .fr-toast--error,.dark-theme .fr-toast--error{background:#3A2026!important;border-color:#5C2E36!important;color:#FFC2BA!important}
+.studio [class*="fr-vh-"] .fr-page-break-label{background:var(--paper-2)!important;color:var(--ink-2)!important;border:1px solid var(--paper-line)}
+.studio.has-face [class*="fr-vh-"][class*="avatar"]{color:transparent!important;font-size:0!important;background:var(--face) center/cover no-repeat!important;border-color:transparent!important}
+/* Resize handles on the side panels' inner edges. No visible handle: the edge shows a 2 pixel line and the resize cursor on hover,
+   focus or drag. Froala's AI chat handle gets the same line and its grip goes, so every side panel resizes the same way.
+   RELEASE CHECK: .fr-ai-chat-panel__resize-grip. */
+.st-grip{position:absolute;top:0;bottom:0;z-index:6;width:8px;cursor:col-resize;touch-action:none;outline:none}
+.st-grip-right{right:0}.st-grip-left{left:0}
+.studio.no-side .side .st-grip{display:none}
+.st-grip::before{content:"";position:absolute;top:0;bottom:0;width:2px;background:transparent;transition:background-color .15s var(--ease)}
+.st-grip-right::before{right:0}.st-grip-left::before{left:0}
+.st-grip:is(:hover,:focus-visible,.on)::before{background:#0098F7}
+.studio.theme-dark .st-grip:is(:hover,:focus-visible,.on)::before{background:#4DB8FF}
+.studio .fr-ai-chat-panel__resize-grip{display:none}
+/* With the comments open beside the page, the chat's rail keeps a column of its own at the right end. Froala's grid for the editor
+   box puts both panels in one cell, as it shows one at a time. RELEASE CHECK: Froala's fr-collab-panel-open grid. */
+.studio-body > .fr-box.fr-collab-panel-open:has(> .fr-ai-chat-panel-visible){grid-template-columns:minmax(0,1fr) auto auto}
+.studio-body > .fr-box.fr-collab-panel-open > .fr-ai-chat-panel{grid-column:3}
+/* The width fitSide (shell/side-fit.js) leaves an open panel beside a sheet that would not fit otherwise.
+   RELEASE CHECK: the side panels as children of .fr-box. */
+.studio-body > .fr-box > :is(.vr-panel, .fr-collab-panel, .fr-ai-chat-panel)[style*="--fit-w"]{max-width:var(--fit-w)!important}
+/* Every side panel lies on the window's canvas, as the outline and Variables do; Froala paints its comments a pale blue and its chat
+   white. Their cards and the chat's prompt keep the page's paper, and the rail stays paper too.
+   RELEASE CHECK: .fr-ai-chat-panel__rail and __header. */
+.studio-body > .fr-box > :is(.fr-collab-panel, .fr-ai-chat-panel){background:var(--canvas)!important}
+.studio-body > .fr-box > .fr-ai-chat-panel > .fr-ai-chat-panel__rail{background:var(--paper)}
+.studio-body > .fr-box > .fr-ai-chat-panel .fr-ai-chat-panel__header{background:transparent!important}
+/* Open, the chat keeps the rail at its right, as Comments and Variables open beside it, and the rail's sparkle shows it on (rightRail,
+   shell/rail.js). The chat's width counts the rail (aiWidth, shell/side-fit.js). RELEASE CHECK: Froala hides an open chat's rail. */
+@container studio (min-width:768px){
+  .studio-body > .fr-box > .fr-ai-chat-panel.fr-ai-chat-panel-visible:not(.fr-ai-chat-panel--collapsed) > .fr-ai-chat-panel__rail{display:flex;border-left:1px solid var(--paper-line)}
+}
+@container studio (min-width:768px) and (max-width:1000px){
+  .studio-body > .fr-box > .fr-ai-chat-panel.fr-ai-chat-panel-visible:not(.fr-ai-chat-panel--collapsed){width:min(408px,78%)!important}
+}
+/* The folded chat's opening button carries the AI mark (rightRail, shell/rail.js), grey at rest like Comments. Froala paints it
+   blue on a grey tile whenever it has the focus, which read as on after the chat folded.
+   RELEASE CHECK, AI chat rail markup (.fr-ai-chat-panel__rail-badge, .fr-ai-chat-panel__rail-expand). */
+.studio .fr-ai-chat-panel__rail-badge{display:none!important}
+.studio .fr-ai-chat-panel__rail-expand.ov-rail-ai{flex:none;width:32px;height:32px;border-radius:8px;color:var(--ink-2)}
+.studio .fr-ai-chat-panel__rail-expand.ov-rail-ai:focus{background:none;color:var(--ink-2)}
+.studio .fr-ai-chat-panel__rail-expand.ov-rail-ai:hover{background:var(--hover);color:var(--ink)}
+.studio .fr-ai-chat-panel__rail-expand.ov-rail-ai svg{width:20px;height:20px;fill:currentColor;stroke:none}
+.studio .fr-ai-chat-panel__rail-expand.ov-rail-ai.on{background:var(--on);color:#0098F7}
+/* The rail's Comments button (rightRail, shell/rail.js): an icon with the count of open comments, under the chat's sparkle. */
+.studio .ov-rail-comments{position:relative;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:none;color:var(--ink-2);cursor:pointer}
+.studio .ov-rail-comments:hover{background:var(--hover)}
+.studio .ov-rail-comments.on{background:var(--on);color:#0098F7}
+.studio .ov-rail-comments:focus-visible{outline:2px solid #0098F7;outline-offset:1px}
+.studio .ov-rail-comments svg{width:20px;height:20px}
+.studio .ov-rail-count{position:absolute;top:-2px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#0098F7;color:#fff;font:800 11px/16px var(--font);text-align:center}
+.studio .ov-rail-count:empty{display:none}
+/* Folded, the whole rail opens the chat (railOpens, shell/rail.js).
+   RELEASE CHECK: .fr-ai-chat-panel--collapsed and __rail. */
+.studio .fr-ai-chat-panel--collapsed .fr-ai-chat-panel__rail{cursor:pointer}
+.studio.resizing{-webkit-user-select:none;user-select:none}
+.studio.resizing,.studio.resizing *{cursor:col-resize!important}
+/* The comments and version history panels hold their resize handles (grips, shell/side-fit.js), and the history's list takes the
+   width a reader gives it. RELEASE CHECK: .fr-collab-panel, .fr-vh-view__side and the .fr-vh-view__body grid. */
+.studio .fr-collab-panel,.studio .fr-vh-view__side{position:relative}
+@container studio (min-width:901px){.studio .fr-vh-view__body{grid-template-columns:minmax(0,1fr) var(--vh-side,360px)!important}.studio .fr-vh-view__side{width:auto!important;min-width:0!important}}
+/* RELEASE CHECK, Froala 5.5. On a phone Froala lifts the version list into a sheet fixed to the bottom of the window, the
+   window's full width, where the outline's pill covered its left edge and the page's foot cut it. It stays in the history
+   view instead, under the version on show, and scrolls there. */
+@media (max-width:768px){
+  .studio .fr-box.fr-vh-view-active .fr-vh-view-root .fr-vh-view__body{grid-template-rows:minmax(0,1fr) auto}
+  .studio .fr-box.fr-vh-view-active .fr-vh-view__side{position:relative!important;inset:auto!important;width:auto!important;max-height:45%!important;box-shadow:none!important;border-top:1px solid var(--paper-line);z-index:auto!important}
+  .studio .fr-box.fr-vh-view-active .fr-vh-view__side .fr-vh-view__cards{padding-top:12px}
+}
+/* Froala's AI chat handle shows the same line as the others. RELEASE CHECK: .fr-ai-chat-panel__resize-handle and its -active
+   state. */
+.studio.app-main .fr-ai-chat-panel__resize-handle{background:transparent!important;box-shadow:none;transition:box-shadow .15s var(--ease)}
+.studio.app-main .fr-ai-chat-panel__resize-handle:is(:hover,:focus-visible,.fr-ai-chat-panel__resize-handle-active){box-shadow:inset 2px 0 0 #0098F7}
+.studio.app-main.theme-dark .fr-ai-chat-panel__resize-handle:is(:hover,:focus-visible,.fr-ai-chat-panel__resize-handle-active){box-shadow:inset 2px 0 0 #4DB8FF}
+
+/* Froala gives its side panels a light right border of their own. The window's frame is the edge, so they drop it, which
+   also removes the light line down the right in full screen. RELEASE CHECK: .fr-collab-panel and .fr-ai-chat-panel. */
+.studio .fr-collab-panel,.studio .fr-ai-chat-panel{border-right:0!important}
+/* Version history opens inside the window, so it keeps the window's square inner corners and the toolbar's side padding.
+   RELEASE CHECK: .fr-vh-view-root and .fr-vh-view__topbar. */
+.studio .fr-vh-view-root{border-radius:0!important}
+.studio .fr-vh-view__topbar{padding:12px 20px!important}
+/* The version history's top bar, with Back and the count of versions, is pale green, and a deep green in the dark editor, so it is plain
+   the window shows history and not the document. The compare view's bar matches.
+   RELEASE CHECK: the __topbar of .fr-vh-view-root and .fr-vh-compare-root. */
+.studio :is(.fr-vh-view-root, .fr-vh-compare-root) [class*="__topbar"]{background:#E7F7F1!important;border-bottom:1px solid #BFE6D8!important;color:#0B5E4F!important}
+.studio :is(.fr-vh-view-root, .fr-vh-compare-root) [class*="__topbar"] :is(button, span, div){color:inherit!important;background-color:transparent!important}
+.studio :is(.fr-vh-view-root, .fr-vh-compare-root) [class*="__topbar"] button:is(:hover, :focus-visible){background-color:rgb(11 94 79/.1)!important}
+.studio.theme-dark :is(.fr-vh-view-root, .fr-vh-compare-root) [class*="__topbar"] button:is(:hover, :focus-visible){background-color:rgb(155 227 207/.12)!important}
+.studio.theme-dark :is(.fr-vh-view-root, .fr-vh-compare-root) [class*="__topbar"]{background:#123029!important;border-bottom-color:#1E4A3F!important;color:#9BE3CF!important}
+/* Comment highlights are for reviewers on screen, so they stay out of exported PDFs, as they stay out of print.
+   RELEASE CHECK: pdf-export, the class Froala puts on .fr-element while it makes a PDF, and mark.fr-comment-highlight. */
+.studio .fr-element.pdf-export mark.fr-comment-highlight{background:none!important;border:0!important;box-shadow:none!important;color:inherit!important}
+
+/* Froala names the font and size dropdowns "Font Family" and "Font Size" until it reads a selection. They stay blank
+   until the studio primes them from the start of the text, so the toolbar never flashes the placeholders.
+   RELEASE CHECK: the label span of the fontFamily and fontSize buttons. */
+.studio:not(.primed) #studio-toolbar :is([data-cmd="fontFamily"], [data-cmd="fontSize"]) > span { visibility: hidden; }
+
+/* Tooltips show after 500ms, as in Google Docs, and at once while the pointer moves from one button to the next.
+   RELEASE CHECK: .fr-tooltip.fr-visible. */
+.fr-tooltip.fr-visible{transition:opacity .12s cubic-bezier(.25,1,.5,1) .5s!important}
+html.tips-warm .fr-tooltip.fr-visible{transition-delay:0s!important}
+
+/* The color palette: ten columns of small rounded squares with a hairline, so white and the pale tints read. Highlight offers
+   None and a table cell Transparent above the colors, as Google Docs words and places them (noneLabel, shell/popups.js); text color
+   offers neither, as there.
+   RELEASE CHECK, color picker markup (.fr-color-set, .fr-selected-set, .fr-table-colors and the swatch spans). */
+.fr-popup .fr-color-set{padding:12px 12px 6px!important;line-height:0!important}
+.fr-popup .fr-color-set:is(.fr-selected-set, .fr-table-colors){display:grid!important;grid-template-columns:repeat(10,auto);justify-content:start}
+.fr-popup .fr-color-set>br{display:none}
+.fr-popup .fr-color-set>span{width:20px!important;height:20px!important;margin:2px!important;border-radius:5px!important;box-shadow:inset 0 0 0 1px rgb(12 30 60/.12)}
+/* Froala's bubble over a selection stays hidden while a menu or a dropdown is open (menu-open, shell/menus.js; dd-open,
+   shell/core.js). RELEASE CHECK: .fr-popup.fr-active and .fr-do-not-hide. */
+:is(.menu-open, .dd-open) .fr-popup.fr-active:not(.fr-do-not-hide){visibility:hidden}
+/* A button's tooltip covered the open dropdown under it. Tooltips wait while a menu or dropdown is open.
+   RELEASE CHECK: .fr-tooltip. */
+:is(.menu-open, .dd-open) .fr-tooltip{display:none!important}
+/* Find and replace opens centered over the page (placeFind, shell/popups.js), so it points at no button.
+   RELEASE CHECK: .fr-arrow. */
+.fr-popup.ov-centered .fr-arrow{display:none!important}
+/* A popup at the caret (caretPopups, shell/popups.js) points at no button either. RELEASE CHECK: .fr-arrow. */
+.fr-popup.ov-caret .fr-arrow{display:none!important}
+/* RELEASE CHECK, Froala 5.5. The table's color picker (table properties, Background and Border) never marks its swatches as
+   the selected set, so Froala's stylesheet hides them and only the hex field shows. They show, in the window's palette. */
+.fr-popup .fr-color-set.fr-table-colors{display:block}
+/* Check for updates asks the collaboration server for newer versions; the demo has no server, so the choice is left out.
+   RELEASE CHECK: the versionControl dropdown's check item. */
+#studio-toolbar .fr-dropdown-menu li:has(> [data-cmd="versionControl"][data-param1="check"]){display:none}
+/* One type in Froala's popups and windows: Nunito throughout, titles at 15px, fields, lists and buttons at 14px, help at 13px.
+   RELEASE CHECK: the layer, field and button classes named here. */
+.fr-popup :where(input, textarea, select, button, label, span, div, p, a, li, h3, h4){font-family:var(--font)!important}
+.fr-popup :is(.fr-link-to-anchor-header span, .fr-find-replace-layer .fr-header, .fr-layer h3, .fr-layer h4){font-size:15px!important;font-weight:800!important;line-height:1.3!important}
+.fr-popup :is(.fr-input-text, .fr-message){font-size:13px!important;line-height:1.45!important;color:var(--ink-2,#5B6270)!important}
+.fr-popup .fr-input-line :is(input, textarea){font-size:14px!important}
+.fr-popup .fr-action-buttons button.fr-command, .fr-popup button.fr-command:not(.fr-btn){font-size:14px!important;font-weight:800!important}
+.fr-popup .fr-dropdown-menu a.fr-command{font-size:14px!important}
+/* Froala's drop zones for files and images, in the window's look: a quiet dashed box, one icon, no blue banner.
+   RELEASE CHECK, upload layer markup (.fr-files-upload-layer, .fr-image-upload-layer, .fr-upload-section, .fr-blue-decorator,
+   .fr-cloud-icon, .fr-decorated, fr-drop). */
+.fr-popup :is(.fr-files-upload-layer, .fr-image-upload-layer){margin:12px 16px 16px!important;width:calc(100% - 32px)!important;border:1.5px dashed var(--tb-line,#C9D2DC)!important;border-radius:10px;background:none;font:600 14px/1.5 var(--font)!important;letter-spacing:0!important;color:var(--ink-2,#5B6270)}
+.fr-popup .fr-files-upload-layer{padding:0!important}
+/* The image popup is only as wide as its two buttons, so its drop zone keeps a width of its own. */
+.fr-popup .fr-image-upload-layer{min-width:300px;padding:28px 16px!important}
+.fr-popup .fr-image-upload-layer strong{font-weight:800;color:var(--ink,#1F2329)}
+.fr-popup :is(.fr-files-upload-layer, .fr-image-upload-layer):is(:hover, .fr-drop){background:rgb(0 152 247/.06)!important;border-color:#0098F7!important}
+.fr-popup .fr-files-upload-layer .fr-upload-section{margin:0!important}
+.fr-popup .fr-files-upload-layer .fr-blue-decorator{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 16px;background:none;color:inherit}
+.fr-popup .fr-files-upload-layer .fr-cloud-icon{width:auto;height:auto;margin:0 0 4px;background:none}
+.fr-popup .fr-files-upload-layer .fr-cloud-icon svg{width:28px;height:28px;fill:#0098F7}
+.fr-popup .fr-files-upload-layer .fr-decorated{font-size:12px;color:var(--ink-2,#5B6270)}
+.fr-popup .fr-files-upload-layer .fr-decorated>span::before,.fr-popup .fr-files-upload-layer .fr-decorated>span::after{border-bottom:1px solid var(--tb-line,#C9D2DC);width:40px;margin:0 10px}
+/* Find and replace steps through matches with two arrows Froala draws at 18 by 16 pixels; WCAG 2.2 asks for 24.
+   RELEASE CHECK: .fr-arrow-buttons. */
+.fr-popup .fr-arrow-buttons>button{min-width:24px;min-height:24px;display:inline-grid;place-items:center}
+/* A swatch under the pointer gets a thin dark ring, as in Google Docs; the keyboard's focus keeps the blue one.
+   RELEASE CHECK: the swatch spans of .fr-color-set, .fr-selected-check, and the REMOVE swatch's data-param1 and .fr-sr-only. */
+.fr-popup .fr-color-set>span:is(:hover,:focus):not(:focus-visible){outline:0!important}
+.fr-popup .fr-color-set>span:hover{box-shadow:inset 0 0 0 1px rgb(12 30 60/.12),0 0 0 1px rgb(12 30 60/.55)}
+.fr-popup.dark-theme .fr-color-set>span:hover{box-shadow:inset 0 0 0 1px rgb(255 255 255/.12),0 0 0 1px rgb(255 255 255/.65)}
+.fr-popup .fr-color-set>span:focus-visible{outline:2px solid #0098F7!important;outline-offset:1px;z-index:2}
+.fr-popup .fr-color-set>span .fr-selected-check{font-size:12px!important;line-height:20px!important}
+.fr-popup .fr-color-set>span .fr-selected-check svg{width:14px!important;height:14px!important;margin:3px!important}
+.fr-popup .fr-color-set>span[data-param1="REMOVE"]{order:-1;grid-column:1/-1;display:flex!important;align-items:center;gap:10px;width:auto!important;height:32px!important;margin:0 2px 8px!important;padding:0 8px;border-radius:6px!important;box-shadow:none;background:none!important;line-height:1.2!important;color:var(--ink,#1F2329);cursor:pointer}
+.fr-popup .fr-color-set>span[data-param1="REMOVE"]:hover{background:var(--fr-hover,rgb(0 0 0/.06))!important;box-shadow:none}
+.fr-popup .fr-color-set>span[data-param1="REMOVE"] svg{display:none!important}
+.fr-popup .fr-color-set>span[data-param1="REMOVE"]::before{content:"";flex:none;width:18px;height:18px;background:currentcolor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M6.5 17.5l11-11'/%3E%3C/svg%3E") center/18px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M6.5 17.5l11-11'/%3E%3C/svg%3E") center/18px no-repeat}
+.fr-popup .fr-color-set>span[data-param1="REMOVE"] .fr-sr-only{position:static!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;overflow:visible!important;clip:auto!important;clip-path:none!important;white-space:nowrap;font:600 14px/1 var(--font)}
+
+/* Line & paragraph spacing: the list and its ticks come with the extension (spacing.js in src/presets/shared/extensions); the Custom spacing dialog is the page's. */
+.sp-form{display:grid;gap:14px}
+.sp-form label{display:grid;grid-template-columns:minmax(0,1fr) 96px;align-items:center;gap:12px;font-size:14.5px;color:var(--ink)}
+.sp-form input{height:36px;padding:0 10px;border:1px solid var(--paper-line);border-radius:6px;background:var(--paper);font:600 14.5px/1 var(--font);color:var(--ink);font-variant-numeric:tabular-nums}
+.sp-form input:focus-visible{outline:2px solid #0098F7;outline-offset:1px}
+.sp-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.sp-actions .btn{min-height:38px;padding:0 18px;border-radius:6px;font-size:15px;float:none}
+/* The window's dialogs use its own buttons: a quiet secondary next to the blue one, and one ring for keyboard focus. */
+.sp-actions .btn{font-size:14px;font-weight:800;border-width:1px}
+.sp-actions .btn-ghost{background:var(--paper);border-color:var(--paper-line);color:var(--ink)}
+.sp-actions .btn-ghost:hover{background:var(--hover);border-color:var(--paper-line);color:var(--ink)}
+.sp-actions .btn:focus-visible{outline:2px solid #0098F7;outline-offset:2px;box-shadow:none}
+
+/* Alignment drops down as Google Docs' row of four icons, the one in use marked, each named in its tooltip with its keys.
+   RELEASE CHECK: the align dropdown's .fr-dropdown-list of icon links. */
+.studio-toolbar [data-cmd="align"] + .fr-dropdown-menu{min-width:0!important}
+.studio-toolbar [data-cmd="align"] + .fr-dropdown-menu .fr-dropdown-list{display:flex!important;gap:2px;padding:4px!important}
+.studio-toolbar [data-cmd="align"] + .fr-dropdown-menu .fr-dropdown-list li{float:none!important}
+.studio-toolbar [data-cmd="align"] + .fr-dropdown-menu .fr-dropdown-list a{display:grid!important;place-items:center;width:32px!important;height:32px!important;padding:0!important;border-radius:6px}
+.studio-toolbar [data-cmd="align"] + .fr-dropdown-menu .fr-dropdown-list a svg{margin:0!important}
+.studio-toolbar [data-cmd="align"] + .fr-dropdown-menu .fr-dropdown-list a.fr-active{background:var(--on)!important;color:#0098F7}
+
+/* When the row runs short the mode button keeps its icon and drops its word first, as in Google Docs (ToolbarFit, shell/toolbar-fit.js).
+   RELEASE CHECK: the collabMode button's span. */
+.studio-toolbar .fr-toolbar.tb-word-off .fr-command.fr-btn.fr-dropdown[data-cmd="collabMode"] > span{font-size:0!important;gap:0!important}
+
+/* The window's top bar (title, menus, people) and its toolbar stay under the site's navigation while the page scrolls past
+   the window, as CKEditor's demo keeps its menu bar and toolbar, with a soft shadow once pinned. On a phone only the
+   toolbar stays, to leave room for the text. --site-head and --studio-bar follow the two heights (shell/full-screen.js). */
+.studio:not(.is-full) > .studio-toolbar{position:sticky;top:var(--site-head,65px);z-index:40}
+@media (min-width:768px){
+  .studio:not(.is-full) > .studio-bar{position:sticky;top:var(--site-head,65px);z-index:41;background:var(--paper)}
+  .studio:not(.is-full) > .studio-toolbar{top:calc(var(--site-head,65px) + var(--studio-bar,0px))}
+}
+.studio.tb-stuck:not(.is-full) > .studio-toolbar{box-shadow:0 10px 18px -14px rgb(12 30 60/.45)}
+/* On a phone a code block wraps instead of scrolling sideways: a box that scrolls needs a Tab stop, and inside the text it
+   cannot have one. RELEASE CHECK: .fr-element. */
+@media (max-width:640px){.studio .fr-element pre{white-space:pre-wrap;overflow-wrap:anywhere}}
+
+/* View, Show non-printing characters: a paragraph mark ends each block, as in Google Docs. It is drawn, not typed, so it never
+   reaches the document. RELEASE CHECK: .fr-element. */
+.studio.np-chars .fr-element :is(p, h1, h2, h3, h4, li, blockquote)::after{content:"\00B6";margin-left:2px;color:#8B93A3;font-weight:400;font-style:normal;text-decoration:none;pointer-events:none;user-select:none}
+
+/* Froala's popup and window actions read as buttons, as in Google Docs: solid blue for the action (OK, Insert, Add, Save,
+   Find, the OK under an error), an outline for the rest (Cancel, Replace, Replace all), one size and one type everywhere. The file
+   list's icon buttons also carry fr-submit, so only buttons that are not toolbar buttons (fr-btn) count.
+   RELEASE CHECK: the button classes named here and .fr-action-buttons. */
+:is(.fr-popup, .fr-modal) :is(button.fr-submit:not(.fr-btn), button.fr-dismiss, button.fr-save-button, button.fr-find-btn, .fr-float-right > button.submit, button.fr-cancel-button, button.fr-replace-btn, button.fr-replace-all-btn, .fr-float-right > button.fr-modal-close:not(.fr-btn, .submit)){
+  display:inline-flex!important;align-items:center;justify-content:center;height:34px!important;min-width:64px;margin:0 0 0 8px!important;padding:0 16px!important;border-radius:6px!important;
+  font:800 14px/1 var(--font)!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap;cursor:pointer;transition:background-color .15s,border-color .15s}
+:is(.fr-popup, .fr-modal) :is(button.fr-submit:not(.fr-btn), button.fr-dismiss, button.fr-save-button, button.fr-find-btn, .fr-float-right > button.submit){border:0!important;background:#0098F7!important;color:#fff!important}
+:is(.fr-popup, .fr-modal) :is(button.fr-submit:not(.fr-btn), button.fr-dismiss, button.fr-save-button, button.fr-find-btn, .fr-float-right > button.submit):hover{background:#0086DA!important}
+:is(.fr-popup, .fr-modal) :is(button.fr-cancel-button, button.fr-replace-btn, button.fr-replace-all-btn, .fr-float-right > button.fr-modal-close:not(.fr-btn, .submit)){border:1px solid #D3DAE3!important;background:#fff!important;color:#1F2329!important}
+:is(.fr-popup, .fr-modal) :is(button.fr-cancel-button, button.fr-replace-btn, button.fr-replace-all-btn, .fr-float-right > button.fr-modal-close:not(.fr-btn, .submit)):hover{background:#F1F4F8!important}
+:is(.fr-popup, .fr-modal).dark-theme :is(button.fr-cancel-button, button.fr-replace-btn, button.fr-replace-all-btn, .fr-float-right > button.fr-modal-close:not(.fr-btn, .submit)){border-color:#3A414D!important;background:#23272F!important;color:#E6E9EF!important}
+:is(.fr-popup, .fr-modal) button:is(.fr-disabled, :disabled){opacity:.45;cursor:default}
+:is(.fr-popup, .fr-modal) :is(button.fr-submit:not(.fr-btn), button.fr-dismiss, button.fr-save-button, button.fr-find-btn, button.fr-cancel-button, button.fr-replace-btn, button.fr-replace-all-btn):focus-visible{outline:2px solid #0098F7!important;outline-offset:2px}
+.fr-popup .fr-action-buttons{display:flex;justify-content:flex-end;align-items:center}
+/* In a phone's narrow popups the three Find and replace actions keep to one row. RELEASE CHECK: the same button classes. */
+@container studio (max-width:600px){.fr-popup .fr-action-buttons :is(button.fr-submit:not(.fr-btn), button.fr-find-btn, button.fr-replace-btn, button.fr-replace-all-btn, button.fr-cancel-button){min-width:0;margin-left:6px!important;padding:0 12px!important}}
+/* RELEASE CHECK, Froala 5.5. The code snippet window's code box takes its look from a Prism theme the page does not load, so it
+   showed as blank space. It reads as a field, in the editor's mono type. */
+.fr-code-snippet-layer .fr-active.fr-layer pre{box-sizing:border-box;height:300px!important;margin:12px 0 16px!important;padding:12px 14px!important;border:1px solid #D3DAE3;border-radius:8px;background:#F7F9FC!important;overflow:auto;cursor:text}
+.fr-code-snippet-layer .fr-active.fr-layer pre:focus-within{border-color:#0098F7;box-shadow:0 0 0 3px rgb(0 152 247/.18)}
+.fr-code-snippet-layer .fr-active.fr-layer pre code{min-height:100%;font:400 13.5px/1.6 "JetBrains Mono",ui-monospace,Menlo,monospace!important;color:#11161D;white-space:pre}
+.fr-modal.dark-theme .fr-code-snippet-layer .fr-active.fr-layer pre{border-color:#3A414D;background:#15181E!important}
+.fr-modal.dark-theme .fr-code-snippet-layer .fr-active.fr-layer pre code{color:#E6E9EF}
+/* The hex field and its OK share one row: the field takes the room, the button keeps its size.
+   RELEASE CHECK: .fr-color-hex-layer, .fr-input-line and .fr-action-buttons. */
+.fr-popup .fr-color-hex-layer{display:flex!important;align-items:center;gap:8px;padding:0 16px 12px!important;width:auto!important}
+.fr-popup .fr-color-hex-layer .fr-input-line{flex:1;width:auto!important;padding-right:0!important}
+.fr-popup .fr-color-hex-layer .fr-action-buttons{width:auto!important;height:auto!important;padding:0!important}
+.fr-popup .fr-color-hex-layer .fr-action-buttons button{margin:0!important}
+/* Ahead of the home page's skin, which colours action text blue (.fr-action-buttons button.fr-command). */
+.fr-popup .fr-action-buttons button.fr-command.fr-submit{color:#fff!important;border-radius:6px!important}
+/* File, Page setup (shell/page-setup.js): Google Docs' window. Two tabs, orientation, paper and colour on one row, four margins,
+   then Set as default on the left and Cancel and OK on the right. The colours open under their button. */
+.ps-box{position:relative;width:min(480px,calc(100vw - 32px))}
+.ps-tabs{display:grid;grid-template-columns:1fr 1fr;margin:4px 0 16px;border-bottom:1px solid var(--paper-line)}
+.ps-tabs [role="tab"]{min-height:44px;padding:0 12px;border:0;border-bottom:3px solid transparent;background:none;font:700 15px/1 var(--font,Nunito),system-ui,sans-serif;color:var(--ink-2);cursor:pointer}
+.ps-tabs [role="tab"][aria-selected="true"]{border-bottom-color:#0098F7;color:var(--fr-accent,#0077C8)}
+.ps-tabs [role="tab"]:hover{color:var(--ink)}
+.ps-tabs [role="tab"]:focus-visible{outline:2px solid #0098F7;outline-offset:-2px}
+#ps-form{position:relative;display:grid;gap:16px}
+.ps-panel{display:grid;gap:16px}
+.ps-panel[hidden]{display:none}
+.ps-box fieldset{margin:0;padding:0;border:0;min-width:0}
+.ps-box legend,.ps-field > span:first-child,.ps-field.ps-size{padding:0;font-size:13.5px;font-weight:700;color:var(--ink)}
+.ps-orient{display:flex;flex-wrap:wrap;gap:8px 24px}
+.ps-orient legend{margin-bottom:8px;width:100%}
+.ps-orient label{display:inline-flex;align-items:center;gap:8px;min-height:32px;font-size:14.5px;color:var(--ink);cursor:pointer}
+.ps-orient input{width:18px;height:18px;margin:0;accent-color:#0098F7}
+.ps-row{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:end}
+.ps-field{display:grid;gap:6px}
+.ps-field .ps-color{justify-self:start}
+.ps-box select,.ps-margins input{box-sizing:border-box;height:40px;padding:0 10px;border:1px solid var(--paper-line);border-radius:8px;background:var(--paper);font:500 14.5px/1 var(--font,Nunito),system-ui,sans-serif;color:var(--ink)}
+/* Native selects (Page setup, Froala's table properties) drew the browser's arrow against the box's edge; ours sits 12 pixels in.
+   RELEASE CHECK: .fr-popup. */
+:is(.studio,.ps-box,.fr-popup) select:not([multiple]){-webkit-appearance:none;appearance:none;padding-right:36px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A93A3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:16px!important}
+.ps-box select{width:100%}
+.ps-margins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ps-margins legend{margin-bottom:8px}
+.ps-margins label{display:grid;gap:4px;font-size:13px;color:var(--ink-2)}
+.ps-margins input{width:100%}
+.ps-margins input[aria-invalid="true"]{border-color:#D92D20}
+.ps-box :is(select,input):focus-visible{outline:2px solid #0098F7;outline-offset:1px}
+.ps-color{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 12px;border:1px solid var(--paper-line);border-radius:8px;background:var(--paper);color:var(--ink-2);cursor:pointer}
+.ps-color::after{content:"";width:0;height:0;border:5px solid transparent;border-top-color:currentColor;margin-top:5px}
+.ps-color:focus-visible{outline:2px solid #0098F7;outline-offset:1px}
+.ps-swatch{width:20px;height:20px;border-radius:50%;background:var(--c,#fff);box-shadow:inset 0 0 0 1px rgb(0 0 0/.18)}
+.ps-swatches{position:absolute;z-index:2;display:grid;grid-template-columns:repeat(10,22px);gap:4px;padding:10px;border:1px solid var(--paper-line);border-radius:10px;background:var(--paper);box-shadow:0 16px 36px -14px rgb(16 24 40/.35)}
+.ps-swatches[hidden]{display:none}
+.ps-swatches button{width:22px;height:22px;padding:0;border:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgb(0 0 0/.15);cursor:pointer}
+.ps-swatches button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgb(0 0 0/.15),0 0 0 2px var(--paper),0 0 0 4px #0098F7}
+.ps-swatches button:focus-visible{outline:2px solid #0098F7;outline-offset:2px}
+.ps-text,.ps-note{margin:0;font-size:14px;line-height:1.55;color:var(--ink-2)}
+.ps-error{margin:0;font-size:13.5px;line-height:1.5;color:#B42318}
+.studio.theme-dark .ps-error{color:#FDA29B}
+.ps-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}
+.ps-actions .ps-default{margin-right:auto}
+@container studio (max-width:520px){.ps-margins{grid-template-columns:repeat(2,minmax(0,1fr))}.ps-row{grid-template-columns:1fr}}
+/* Tools, Review suggested edits (shell/review.js): Google Docs' box over the document's top right. The title with the count,
+   previous, next and close; the view; what the current edit does and who suggested it; Reject and Accept, each with a menu
+   for all of them. */
+.rv-box{position:absolute;top:12px;right:16px;z-index:6;display:grid;gap:12px;width:min(320px,calc(100% - 32px));padding:14px 16px 16px;border:1px solid var(--paper-line);border-radius:14px;background:var(--paper);box-shadow:var(--lift);color:var(--ink)}
+.rv-box[hidden]{display:none}
+.rv-head{display:flex;align-items:center;gap:4px}
+.rv-head h2{margin:0;font:800 15px/1.3 var(--font);color:var(--ink)}
+.rv-count{margin:0 auto 0 8px;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.rv-icon{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:none;color:var(--ink-2);cursor:pointer}
+.rv-icon svg,.rv-more svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rv-icon:hover:not(:disabled){background:var(--fr-hover,rgb(17 22 29/.06));color:var(--ink)}
+.rv-box :is(button,select):focus-visible{outline:2px solid #0098F7;outline-offset:1px}
+.rv-box button:disabled{opacity:.45;cursor:default}
+.rv-view{height:38px;padding:0 10px;border:1px solid var(--paper-line);border-radius:8px;background:var(--paper);font:500 14px/1 var(--font);color:var(--ink)}
+.rv-what{min-height:42px;font-size:14px;line-height:1.5}
+.rv-what p{margin:0}
+.rv-who{font-size:12.5px;color:var(--ink-2)}
+.rv-edit{font-weight:700;overflow-wrap:anywhere}
+.rv-none{color:var(--ink-2)}
+.rv-actions{display:flex;justify-content:flex-end;gap:8px}
+.rv-split{position:relative;display:flex}
+.rv-btn{min-height:36px;padding:0 14px;border:1px solid var(--paper-line);background:var(--paper);font:700 14px/1 var(--font);color:var(--ink);cursor:pointer}
+.rv-split .rv-btn:first-child{border-radius:18px 0 0 18px}
+.rv-split .rv-more{display:grid;place-items:center;padding:0 8px;border-left:0;border-radius:0 18px 18px 0}
+.rv-btn:hover:not(:disabled){background:var(--fr-hover,rgb(17 22 29/.06))}
+.rv-primary .rv-btn{border-color:#0077C2;background:#0077C2;color:#fff}
+.rv-primary .rv-more{border-left:1px solid rgb(255 255 255/.35)}
+.rv-primary .rv-btn:hover:not(:disabled){background:#00609E}
+.rv-menu{position:absolute;top:calc(100% + 4px);right:0;z-index:1;min-width:140px;padding:4px;border:1px solid var(--paper-line);border-radius:10px;background:var(--paper);box-shadow:var(--lift)}
+.rv-menu[hidden]{display:none}
+.rv-menu button{display:block;width:100%;min-height:34px;padding:0 10px;border:0;border-radius:6px;background:none;font:600 14px/1 var(--font);color:var(--ink);text-align:left;cursor:pointer}
+.rv-menu button:hover{background:var(--fr-hover,rgb(17 22 29/.06))}
+/* The previews: Accept all hides what would go and shows what would come in as plain text; Reject all the other way round.
+   RELEASE CHECK: the collaborative plugin's suggestion marks, ins and del with fr-suggestion- classes and data-suggestion-id. */
+.fr-element.rv-accept :is(del.fr-suggestion-delete,del.fr-suggestion-replace-del),.fr-element.rv-reject :is(ins.fr-suggestion-insert,ins.fr-suggestion-replace-ins){display:none!important}
+.fr-element:is(.rv-accept,.rv-reject) :is(ins,del)[data-suggestion-id]{border:0!important;background:none!important;color:inherit!important;text-decoration:none!important}
+@container studio (max-width:600px){.rv-box{top:8px;right:8px;width:calc(100% - 16px)}}
+/* Version compare goes by changes (compareChanges, shell/history.js): the whole change under the arrows is highlighted, not
+   only the one word Froala marks. RELEASE CHECK: .fr-vh-hunk-active is Froala's mark for the mark it is on, among its .fr-vh-diff-add
+   and .fr-vh-diff-del, and .fr-vh-card__compare its compare button. */
+.studio .fr-vh-compare-root :is(.fr-vh-diff-add, .fr-vh-diff-del).ov-hunk-on{filter:saturate(1.5) brightness(.94)}
+.studio .fr-vh-card__compare[hidden]{display:none}
+/* Restore this version on the selected saved version's card (versionFlow, shell/history.js), a link set as Show changes is, under
+   it. In the dark theme both read as links, where Froala paints Show changes in the text's colour.
+   RELEASE CHECK: .fr-vh-card and .fr-vh-card__compare. */
+.studio .fr-vh-card > .ov-vh-restore{align-self:flex-start;margin:4px 0 0;padding:0;border:0;background:none;color:#0098F7;font:600 12px/1.65 Arial,Helvetica,sans-serif;text-align:left;cursor:pointer}
+.studio .fr-vh-card > :is(.ov-vh-restore, .fr-vh-card__compare):hover{text-decoration:underline}
+.studio .fr-vh-card > .ov-vh-restore:focus-visible{outline:2px solid #0098F7;outline-offset:2px;border-radius:4px}
+.studio.theme-dark .fr-vh-card > :is(.ov-vh-restore, .fr-vh-card__compare){color:#4DB8FF!important}
+/* Froala sizes the history and compare views to the box once, as they open; opened before full screen they stayed that short.
+   They fill the box instead. RELEASE CHECK: their inline height. */
+.studio-body > .fr-box > :is(.fr-vh-view-root, .fr-vh-compare-root){bottom:0!important;height:auto!important}
+/* The Variables panel (shell/variables.js), in the editor's box before the AI chat's rail, as Comments opens there. One card per
+   variable: name with Edit name and Delete, the value field, how often the text uses it, and Insert.
+   RELEASE CHECK: .fr-box as the panel's parent. */
+.studio-body > .fr-box > .vr-panel{flex:none;display:flex;flex-direction:column;width:320px;min-height:0;align-self:stretch;border-left:1px solid var(--paper-line);background:var(--canvas,var(--paper));color:var(--ink);font:400 14px/1.4 var(--font)}
+.vr-panel[hidden]{display:none!important}
+.vr-head{display:flex;align-items:center;gap:8px;padding:14px 12px 10px 16px}
+.vr-head h2{flex:1;display:flex;align-items:center;gap:8px;margin:0;font:800 15px/1.3 var(--font)}
+.vr-head h2 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.vr-x{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--ink-2);cursor:pointer}
+.vr-x:hover{background:var(--hover);color:var(--ink)}
+.vr-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.vr-new{display:flex;align-items:center;gap:8px;margin:0 16px 12px;padding:8px 14px 8px 10px;align-self:flex-start;border:1px solid var(--paper-line);border-radius:999px;background:var(--paper);color:var(--ink);font:700 14px/1 var(--font);cursor:pointer}
+.vr-new:hover{background:var(--hover)}
+.vr-new svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.vr-list{flex:1;min-height:0;overflow-y:auto;display:grid;align-content:start;gap:10px;padding:2px 16px 16px;overscroll-behavior:contain}
+.vr-none{margin:0 16px;color:var(--ink-2)}
+.vr-card{display:grid;gap:8px;padding:12px 12px 10px 14px;border:1px solid var(--paper-line);border-radius:12px;background:var(--paper)}
+.vr-card.on{border-color:#0098F7;box-shadow:inset 0 0 0 1px #0098F7}
+.vr-gone{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 14px;border:1px dashed var(--paper-line);border-radius:12px;color:var(--ink-2)}
+.vr-undo{padding:6px 10px;border:0;border-radius:8px;background:none;color:#0077C2;font:800 13px/1 var(--font);cursor:pointer}
+.vr-undo:hover{background:var(--hover)}
+.theme-dark .vr-undo{color:#4DB8FF}
+.vr-top{display:flex;align-items:center;gap:2px;min-height:28px}
+.vr-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
+.vr-name-input{flex:1;min-width:0;height:30px;margin-right:4px;padding:0 8px;border:1px solid #0098F7;border-radius:6px;background:var(--paper);color:var(--ink);font:800 14px/1 var(--font)}
+.vr-btn{flex:none;display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:8px;background:none;color:var(--ink-2);cursor:pointer}
+.vr-btn:hover{background:var(--hover);color:var(--ink)}
+.vr-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.vr-value{height:34px;padding:0 10px;border:1px solid var(--paper-line);border-radius:8px;background:var(--paper);color:var(--ink);font:500 14px/1 var(--font)}
+.vr-value::placeholder{color:var(--ink-2);opacity:1}
+.vr-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vr-uses{color:var(--ink-2);font-size:13px}
+.vr-insert{padding:6px 12px;border:0;border-radius:999px;background:var(--on);color:#0077C2;font:800 13px/1 var(--font);cursor:pointer}
+.vr-insert:hover{background:color-mix(in srgb,#0098F7 22%,transparent)}
+.theme-dark .vr-insert{color:#4DB8FF}
+.vr-panel :is(button,input):focus-visible{outline:2px solid #0098F7;outline-offset:1px}
+/* The rail's Variables button, under Comments. */
+.studio .ov-rail-vars{position:relative;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:none;color:var(--ink-2);cursor:pointer}
+.studio .ov-rail-vars:hover{background:var(--hover)}
+.studio .ov-rail-vars.on{background:var(--on);color:#0098F7}
+.studio .ov-rail-vars:focus-visible{outline:2px solid #0098F7;outline-offset:1px}
+.studio .ov-rail-vars svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media (pointer:coarse),(max-width:640px){.vr-value,.vr-name-input{font-size:16px}}
+/* In a narrow window the panel rises over the lower part of the page, as Comments does. RELEASE CHECK: .fr-box. */
+@container studio (max-width:600px){
+  .studio-body > .fr-box > .vr-panel{position:absolute;left:0;right:0;bottom:var(--fr-logo,0px);z-index:6;width:auto;height:62%;border-left:0;border-top:1px solid var(--paper-line);box-shadow:0 -12px 30px -18px rgb(16 24 40/.35)}
+}
+.studio.theme-dark .frx-merge.frx-merge-empty{background:none;color:#A7AEBB}
+/* The outline button would sit over the first lines of the HTML source, and the outline has nothing to show there.
+   RELEASE CHECK: fr-code-view on .fr-box while the HTML shows. */
+.studio-main:has(.fr-box.fr-code-view) .side{visibility:hidden}
