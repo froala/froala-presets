@@ -1,0 +1,5 @@
+/* ===== views.css. What a view hides (views.js): the menu bar, and the buttons and groups it does not keep.
+   RELEASE CHECK: .fr-btn and .fr-btn-grp. ===== */
+.studio.menus-off .menubar{display:none}
+.studio.tb-limited .studio-toolbar .fr-btn:not(.tb-in-view, .tb-more){display:none!important}
+.studio.tb-limited .studio-toolbar .fr-btn-grp:not(:has(.tb-in-view)){display:none!important}

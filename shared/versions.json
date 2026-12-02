@@ -1,0 +1,16 @@
+{
+  "note": "The one place the site's versions are set (plans/site-hardening-plan.md, W1). The builds fill the Froala version into the shared loader (src/blocks/blocks.js), Features (src/features/features.js) and the Demo's runtime (src/presets/shared/runtime/loader.js) and the package's peer dependency; tools/release_check.py fails when const V in site/index.html, which is edited by hand, or any helper library address in the home page, the Demo's loader or Features names another version. The example pages keep the helper library versions of the live froala.com code they reproduce (src/pages/example/items), and the release check lists those apart; Froala's own files there are the version below (tools/tests/test_froala_pins.py). trialKey is Froala's public trial key (froala.com/wysiwyg-editor/docs/license-activation/, shipped with 5.6.0), the same for everyone: the builds fill it into every code sample the pages write (src/blocks/blocks.js, src/pages/trial), and tools/tests/test_trial_key.py holds the written samples to it. It is not a license and never licenses a site, so the site's own editors do not pass it, with one exception: the live editor on the two key pages (src/pages/trial-key/page.js, /thank-you-2/ and /trial-key/), which shows what the trial key does. The same test fails if any other live editor takes it. The presets' loader also takes the checksum of each of those files from src/shared/integrity.json, which python3 -I tools/integrity.py writes after a version changes.",
+  "froala": "5.6.0",
+  "trialKey": "TRIAL-LICENSE-KEY-FOR-FROALA-NOT-FOR-PRODUCTION-USE",
+  "libraries": {
+    "codemirror": "5.65.20",
+    "prism": "1.30.0",
+    "mammoth": "1.13.0",
+    "html2pdf.js": "0.14.0",
+    "html-docx-js": "0.3.1",
+    "FileSaver.js": "2.0.5",
+    "tui-image-editor": "3.2.2",
+    "tui-code-snippet": "1.4.0",
+    "fabric.js": "1.6.7"
+  }
+}

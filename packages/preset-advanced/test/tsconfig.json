@@ -1,0 +1,17 @@
+{
+  "//": "The consumer check: npm run typecheck (tsc -p test/tsconfig.json) reads consumer.ts as an app would, against the built dist/index.d.ts and the froala-editor types installed as a devDependency. Run npm run build first (npm test does both).",
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": [],
+    "baseUrl": ".",
+    "paths": {
+      "@froala/preset-advanced": ["../dist/index.d.ts"]
+    }
+  },
+  "files": ["consumer.ts"]
+}

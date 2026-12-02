@@ -1,0 +1,56 @@
+{
+  "comment": "The Advanced preset's manifest, read by tools/build_preset.py (its docstring and src/presets/README.md give the keys).",
+  "slug": "advanced",
+  "name": "Advanced editor",
+  "window": "window.html",
+  "styles": [
+    "styles/window.css"
+  ],
+  "extensions": [
+    "autoformat",
+    "slash-mentions",
+    "merge-fields",
+    "checklists",
+    "outline-toc",
+    "show-blocks",
+    "stepper-zoom",
+    "templates",
+    "spacing",
+    "footnotes"
+  ],
+  "shell": [
+    "core",
+    "title",
+    "toolbar-fit",
+    "labels",
+    "documents",
+    "full-screen",
+    "history",
+    "rail",
+    "side-fit",
+    "file-drop",
+    "outline",
+    "layers",
+    "details",
+    "spacing-dialog",
+    "downloads",
+    "keys",
+    "icons",
+    "pages",
+    "page-setup",
+    "templates",
+    "review",
+    "variables",
+    "case",
+    "menus",
+    "menu-search",
+    "popups",
+    "views"
+  ],
+  "config": "preset.js",
+  "app": [],
+  "fills": {
+    "SAMPLE_DOCUMENT": "data/sample-document.html",
+    "COVER": "data/cover.svg"
+  }
+}

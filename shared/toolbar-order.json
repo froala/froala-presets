@@ -1,0 +1,20 @@
+{
+  "about": "The order of every toolbar on the site, the Demo page's order (the Advanced preset's DOCS_ROW, MORE_ROWS and SIMPLE_ROW). Each list is a group, drawn with a separator between groups. The Demo's own rows keep their order here (tools/tests/test_toolbar_order.py checks it): its main row, then each button it adds under All features in the group of its kind. Buttons the Demo does not show sit in their kind's group too. tools/toolbar_order.py reads this file for the builds; froalaToolbar() in src/blocks/toolbar.js sorts any set of buttons by it. phone names, group by group, the Froala More group a long toolbar folds into on a phone, so the order holds there too.",
+  "order": [
+    ["undo", "redo", "print"],
+    ["zoom"],
+    ["paragraphFormat"],
+    ["fontFamily"],
+    ["fontSizeDown", "fontSize", "fontSizeUp"],
+    ["bold", "italic", "underline", "strikeThrough", "subscript", "superscript", "textColor", "backgroundColor", "inlineClass", "inlineStyle", "paragraphStyle"],
+    ["insertLink", "collabAddComment", "insertImage", "insertTable", "insertVideo", "embedly", "insertFiles", "insertFile", "openFilePicker", "codeSnippet", "insertHR", "pageBreak", "insertAnchor", "insertToc", "insertFootnote", "insertSignature"],
+    ["emoticons", "specialCharacters", "fontAwesome"],
+    ["insertTemplate", "mergeField"],
+    ["align", "alignLeft", "alignCenter", "alignRight", "alignJustify", "lineHeight", "spacing", "todoList", "formatUL", "formatOL", "formatOLSimple", "outdent", "indent", "quote", "paintFormat", "clearFormatting"],
+    ["aiAssist", "aiImproveWriting", "aiChangeTone", "aiTranslateTo", "aiShortCuts", "aiChatAssistant", "aiAcceptAll", "aiRejectAll"],
+    ["collabMode", "trackChanges", "collabPanel", "versionControl", "collabPresence", "autoSaveStatus"],
+    ["findReplaceButton", "spellChecker", "accessibilityChecker", "import_from_word", "export_to_word", "getPDF"],
+    ["html", "markdown", "showBlocks", "fullscreen", "selectAll", "help"]
+  ],
+  "phone": ["history", "history", "moreText", "moreText", "moreText", "moreText", "moreRich", "moreRich", "moreRich", "moreParagraph", "moreMisc", "moreMisc", "moreMisc", "moreMisc"]
+}

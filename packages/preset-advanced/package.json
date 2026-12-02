@@ -1,0 +1,63 @@
+{
+  "name": "@froala/preset-advanced",
+  "version": "0.1.0",
+  "description": "The Advanced preset for Froala Editor: a word-processor window (menu bar, toolbar, pages, outline, comments, version history, AI chat, templates and variables) with register, options, mount and styles.css.",
+  "keywords": [
+    "froala",
+    "froala-editor",
+    "wysiwyg",
+    "rich-text-editor",
+    "word-processor",
+    "preset"
+  ],
+  "homepage": "https://github.com/froala/froala-presets/tree/master/packages/preset-advanced#readme",
+  "bugs": {
+    "url": "https://github.com/froala/froala-presets/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/froala/froala-presets.git",
+    "directory": "packages/preset-advanced"
+  },
+  "type": "module",
+  "license": "UNLICENSED",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./window.html": "./dist/window.html",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=14.17"
+  },
+  "scripts": {
+    "build": "node ../../tools/build/build.mjs",
+    "typecheck": "tsc -p test/tsconfig.json",
+    "test": "npm run build && npm run typecheck",
+    "pack:check": "npm pack --dry-run",
+    "prepublishOnly": "npm test"
+  },
+  "peerDependencies": {
+    "froala-editor": "5.6.x"
+  },
+  "devDependencies": {
+    "froala-editor": "5.6.0",
+    "typescript": "5.9.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

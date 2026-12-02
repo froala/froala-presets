@@ -1,0 +1,9 @@
+/* ===== shell.css. The window's own tokens and its round icon buttons, for every preset's window (.studio). A preset's styles come
+   after it (preset.json, styles). ===== */
+.studio{--side:var(--side-w,260px);--rail:48px;--canvas:#EEF2F6;--studio-h:clamp(484px,calc((100vh - 340px) * 1.1),704px);--pill:#F4F7FB;--tb-ink:#1F2329;--tb-line:#D3DAE3;--hover:color-mix(in srgb,var(--ink) 7%,transparent);--on:color-mix(in srgb,#0098F7 14%,transparent);--lift:0 24px 50px -18px rgb(12 30 60/.35),0 0 0 1px var(--paper-line);
+  container:studio/inline-size;position:relative;z-index:1;min-width:0;border:1px solid #DCE3EC;border-radius:14px;background:var(--paper);box-shadow:0 50px 100px -60px rgb(12 40 80/.55),0 14px 34px -22px rgb(12 40 80/.25);overflow:clip;color:var(--ink)}
+.studio.theme-dark{--canvas:#121419;--pill:#262A31;--tb-ink:#E6E9EF;--tb-line:#3A414D;--lift:0 24px 50px -18px rgb(0 0 0/.7),0 0 0 1px var(--paper-line);border-color:#323844}
+.studio .ov-ln{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.icon-btn{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink-2);cursor:pointer}
+.icon-btn svg{width:20px;height:20px}
+.icon-btn:hover{background:var(--hover);color:var(--ink)}
