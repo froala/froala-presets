@@ -44,10 +44,9 @@
     "node": ">=14.17"
   },
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "build": "node ../../tools/build/build.mjs",
     "typecheck": "tsc -p test/tsconfig.json",
     "test": "npm run build && npm run typecheck",
-    "integrity": "node scripts/integrity.mjs",
     "pack:check": "npm pack --dry-run",
     "prepublishOnly": "npm test"
   },

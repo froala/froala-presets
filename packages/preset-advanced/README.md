@@ -32,7 +32,7 @@ Nothing loads from another host unless you ask for it:
 - `mount` uses your `FroalaEditor`.
 - The helper libraries that some buttons need load only from where `libs` says.
 - The five Google fonts in the font list stay off.
-- `cdn: true` loads Froala (when you pass none) and any libraries you don't name from jsDelivr and cdnjs. Each file is pinned to a version and carries its sha384 checksum (Subresource Integrity, `src/shared/integrity.json`), so the browser refuses a file that doesn't match.
+- `cdn: true` loads Froala (when you pass none) and any libraries you don't name from jsDelivr and cdnjs. Each file is pinned to a version and carries its sha384 checksum (Subresource Integrity), so the browser refuses a file that doesn't match.
 - `googleFonts: true` loads the fonts from Google. Google's stylesheets differ by browser, so they carry no checksum.
 
 ## The API
@@ -75,7 +75,7 @@ register(FroalaEditor, {
 
 `options` returns Froala options for the editor alone. Use them with Froala's official wrappers (`react-froala-wysiwyg`, `vue-froala-wysiwyg`, `angular-froala-wysiwyg`) or with `new FroalaEditor(el, options(...))`. They include:
 
-- the view's toolbar, in the order from `src/shared/toolbar-order.json`
+- the view's toolbar, in the order from the repository's `shared/toolbar-order.json`
 - the plugins
 - the fonts, sizes and color palette
 - the extensions' options
@@ -145,48 +145,51 @@ import type { MountOptions, PresetInstance } from '@froala/preset-advanced';
 
 ## How it works
 
-The preset is not written as ES modules. It is a set of plain browser scripts: the same ones the froala.com Demo page concatenates into the page, each inside its own scope. The build turns those scripts into one ES module that runs nothing on import:
+This package holds only what is unique to the Advanced preset. The building blocks every preset shares live once, in the repository's top-level [`shared/`](../../shared) folder. The shared build, [`tools/build/build.mjs`](../../tools/build/build.mjs), combines the two into `dist/`.
+
+The preset's code is not written as ES modules. It is a set of plain browser scripts: the same ones the froala.com Demo page concatenates into the page, each inside its own scope. The build turns them into one ES module that runs nothing on import:
 
 ```text
-src/presets/shared/runtime/*.js   ─┐  (1) runtime: DOM helpers, the CDN loader, Markdown, state
-src/presets/shared/compat.js       ─┤  (2) compat: page-wide Froala fixes (a11y, focus, popups)
-src/presets/shared/extensions/*.js ─┤  (3) extensions: Froala plugins (checklists, mentions, footnotes...)
-src/presets/shared/shell/*.js      ─┤  (4) shell: the window's modules (menus, rail, pages, review...)
-src/presets/advanced/preset.js     ─┘      plus the Advanced preset's config
+shared/runtime/*.js          ─┐  (1) runtime: DOM helpers, the CDN loader, Markdown, state       always
+shared/compat.js             ─┤  (2) compat: page-wide Froala fixes (a11y, focus, popups)         always
+shared/extensions/*.js       ─┤  (3) extensions: Froala plugins (checklists, mentions, ...)       those src/preset.json names
+shared/shell/*.js            ─┤  (4) shell: the window's modules (menus, rail, pages, ...)        those src/preset.json names
+src/preset.js                ─┘      plus this preset's config
                 │
-                ▼  scripts/build.mjs
-src/entry.js  ──► dist/index.js    make() wraps scripts 1–4, each in its own scope; it runs on the first
-                                   register()/mount(), not on import
-                  dist/styles.css  home-page rules the window uses + window CSS + extensions' CSS
-                  dist/window.html the window's markup, with the sample document and cover filled in
-                  dist/index.d.ts  src/index.d.ts
+                ▼  tools/build/build.mjs  (npm run build)
+shared/entry/entry.js ─► dist/index.js    make() wraps scripts 1–4, each in its own scope; it runs on the
+                                          first register()/mount(), not on import
+                         dist/styles.css  home-page rules the window uses + window CSS + extensions' CSS
+                         dist/window.html src/window.html, with the sample document and cover filled in
+                         dist/index.d.ts  src/index.d.ts
 ```
 
-- **Manifest-driven.** `src/presets/advanced/preset.json` lists the window markup, the stylesheets, the extensions, the shell modules (in start order), the config and the fill-ins. The build checks every entry and fails with a clear message when something is missing.
+- **The manifest picks the shared parts.** `src/preset.json` lists the window markup, the stylesheets, the shared extensions and shell modules (in start order), the config and the fill-ins. The build includes only what it names, and fails with a clear message when something is missing. Advanced uses every shared module. A preset with a smaller manifest ships a smaller `dist/`.
 - **No globals.** On froala.com the scripts share `window.FroalaRuntime`, `FroalaCompat`, `FroalaExtensions` and `FroalaShell`. In the package, the build moves each of these to a private `scope` object, and counts every move, so a source change that adds or removes one fails the build. The only global left is `window.FroalaEditor`, where Froala loaded from the CDN puts itself.
 - **Lazy start.** Importing runs nothing. `register()` fills `scope.FroalaEditor` with your Froala, installs the extensions, the language and the keyboard shortcuts, and applies the compat fixes once. `mount()` writes `windowHtml` into your element and starts the shell modules the manifest names.
-- **Pinned CDN files.** The Froala version comes from `src/shared/versions.json`, which is also checked against the `froala-editor` peer dependency. The build fills in the checksum of every file the loader can request from `src/shared/integrity.json`, and fails if any checksum is missing.
-- **Self-contained styles.** `styles.css` includes what the window uses from the froala.com home-page styles (`src/site/home.css`): the rules for Froala's classes and the window's own classes, element defaults scoped to `:where(.studio)`, the keyframes those rules use, and the design tokens they read, on `:where(:root)` so your app's own tokens win.
+- **Pinned CDN files.** The Froala version comes from `shared/versions.json`, which is also checked against this package's `froala-editor` peer dependency. The build fills in the checksum of every file this preset's loader can request from `shared/integrity.json`, and fails if any checksum is missing.
+- **Self-contained output.** `dist/` includes everything it needs, so the published package doesn't depend on any other preset package. `styles.css` includes what the window uses from the froala.com home-page styles (`shared/site/home.css`): the rules for Froala's classes and the window's own classes, element defaults scoped to `:where(.studio)`, the keyframes those rules use, and the design tokens they read, on `:where(:root)` so your app's own tokens win.
 
 ## Develop and build
 
-You need Node 14.17 or later to build, and Node 18 or later for `npm run integrity`.
+You need Node 14.17 or later to build. The package builds from inside the repository, because it reads `shared/` and `tools/build/`.
 
 ```sh
+npm install          # at the repository root (npm workspaces)
 cd packages/preset-advanced
-npm install
-npm run build      # writes dist/
-npm test           # build + type-check test/consumer.ts against dist/index.d.ts
-npm run pack:check # shows what would be published
+npm run build        # writes dist/
+npm test             # build + type-check test/consumer.ts against dist/index.d.ts
+npm run pack:check   # shows what would be published
 ```
 
 | Script | What it does |
 |---|---|
-| `npm run build` | `node scripts/build.mjs`: writes `dist/` from `src/` |
+| `npm run build` | `node ../../tools/build/build.mjs`: writes `dist/` from `src/` and `shared/` |
 | `npm run typecheck` | `tsc` checks `test/consumer.ts`, which uses the package as an app would and has `@ts-expect-error` lines for mistakes the types must catch |
 | `npm test` | Build, then type-check |
-| `npm run integrity` | Downloads every CDN file the loader can request, at the pinned versions. It hashes each one (sha384), checks it against a second source (the npm registry tarball for jsDelivr, the cdnjs API for cdnjs), and rewrites `src/shared/integrity.json`. Run it after changing a version in `src/shared/versions.json` or adding a plugin or library |
 | `npm run pack:check` | `npm pack --dry-run` |
+
+After changing a version in `shared/versions.json`, or adding a Froala plugin or helper library, run `npm run integrity` at the repository root to refresh the checksums.
 
 `dist/` is generated and never committed. `npm publish` runs `prepublishOnly`, which runs `npm test`, so a broken build can't be published.
 
@@ -194,19 +197,17 @@ npm run pack:check # shows what would be published
 
 | Path | What it is |
 |---|---|
-| `src/entry.js` | The package entry: `register`, `options`, `mount`, with `{{PLACEHOLDERS}}` the build fills in |
+| `src/preset.json` | The manifest: which shared extensions and shell modules this preset loads, its window, styles, config and fill-ins |
+| `src/preset.js` | The preset's config: views, toolbar rows, menus, fonts, Froala plugins and options |
+| `src/window.html` | The window's markup |
+| `src/styles/window.css` | The window's own styles |
+| `src/data/` | The sample document and cover image filled into the window |
 | `src/index.d.ts` | The public types |
-| `src/presets/advanced/` | The Advanced preset: `preset.json` (manifest), `preset.js` (config), `window.html`, `styles/`, `data/` |
-| `src/presets/shared/` | Code every preset shares: `runtime/`, `compat.js`, `extensions/`, `shell/` |
-| `src/shared/` | `versions.json`, `integrity.json`, `toolbar-order.json` |
-| `src/blocks/toolbar.js` | `froalaToolbar()`, which sorts any set of buttons into the toolbar order |
-| `src/site/home.css` | The froala.com home-page stylesheet that `styles.css` draws the window's look from |
-| `scripts/build.mjs` | The build |
-| `scripts/integrity.mjs` | The checksum updater |
+| `src/entry.js` | Optional, not present here: a package-specific entry that replaces `shared/entry/entry.js` |
 | `test/` | The type-level consumer check |
 | `examples/` | Short samples for React (Vite, Next.js), Vue 3 (and Nuxt) and Angular. Each shows the official wrapper with `options()` and a small component that calls `mount` and `destroy`. Nothing installs, builds or runs them |
 
-The sources in `src/` come from the `develop` branch of the froala.com redesign repository (`froala-redesign-2026`). The READMEs inside `src/presets/` still describe that repository's tooling (`tools/…`, `site/…`, `plans/…`). Here, `npm run build` replaces `tools/build_preset.py --package`, and `npm run integrity` replaces `tools/integrity.py`.
+The sources come from the `develop` branch of the froala.com redesign repository (`froala-redesign-2026`). The READMEs in `src/`, `examples/` and `shared/` still describe that repository's tooling (`tools/build_preset.py`, `site/…`, `plans/…`). Here, `npm run build` replaces `tools/build_preset.py --package`, and the root `npm run integrity` replaces `tools/integrity.py`.
 
 ## Publish
 

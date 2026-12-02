@@ -1,5 +1,6 @@
-/* ===== entry.js. The package's entry, @froala/preset-advanced, which tools/build_preset.py --package fills in and writes to
-   dist/index.js. Planned, not published (packages/preset-advanced/README.md has the API).
+/* ===== entry.js. The entry every preset package shares (a package can put its own in src/entry.js instead).
+   tools/build/build.mjs fills in the {{PLACEHOLDERS}}, puts the package's name where __PACKAGE__ stands, and writes the result
+   to the package's dist/index.js.
 
    The preset's scripts are the site's own, the runtime, compat, the extensions and the shell with the preset's config
    (src/presets), each in a scope of its own as the site's pages run them. Here each scope sits inside make(), which runs the
@@ -50,9 +51,9 @@ let registered = null, head = null;
    wait for it on first use, from where libs says, or from the CDN with cdn: true. A library neither names stays off, and its
    button runs as Froala ships it. The extensions' CSS comes from styles.css. */
 export function register(FroalaEditor, { libs, cdn } = {}) {
-  if (!isFroala(FroalaEditor)) throw new TypeError('@froala/preset-advanced: register(FroalaEditor) takes the FroalaEditor class from froala-editor.');
+  if (!isFroala(FroalaEditor)) throw new TypeError('__PACKAGE__: register(FroalaEditor) takes the FroalaEditor class from froala-editor.');
   if (registered === FroalaEditor) return;
-  if (registered) throw new Error('@froala/preset-advanced: register() already ran with another FroalaEditor. An app runs one copy of froala-editor.');
+  if (registered) throw new Error('__PACKAGE__: register() already ran with another FroalaEditor. An app runs one copy of froala-editor.');
   const s = make();
   s.FroalaEditor = FroalaEditor;
   s.FroalaExtensions.install(FroalaEditor, undefined, { css: false });
@@ -72,9 +73,9 @@ export function register(FroalaEditor, { libs, cdn } = {}) {
    FroalaEditor(el, options(...)): the toolbar in the site's order, the plugins, fonts, sizes and palette, and the extensions'
    options. The window's parts (menus, rail, panels) come only with mount. */
 export function options({ view, key, ...editor } = {}) {
-  if (!registered) throw new Error('@froala/preset-advanced: call register(FroalaEditor) before options().');
+  if (!registered) throw new Error('__PACKAGE__: call register(FroalaEditor) before options().');
   const s = make(), preset = head.preset, list = preset.views.list, name = view || preset.views.start, v = list[name];
-  if (!v) throw new RangeError(`@froala/preset-advanced: view is one of ${Object.keys(list).join(', ')}, not ${view}.`);
+  if (!v) throw new RangeError(`__PACKAGE__: view is one of ${Object.keys(list).join(', ')}, not ${view}.`);
   const rows = v.toolbar || (v.extras ? [...preset.toolbar.rows, ...(preset.toolbar.extra || [])] : preset.toolbar.rows);
   const base = preset.editor(registered);
   LEFT_TO_FROALA.forEach(k => { delete base[k]; });
@@ -102,8 +103,8 @@ export function options({ view, key, ...editor } = {}) {
 
 /* mount(el, options) builds the whole window inside el and returns its instance; destroy() takes it all away again. */
 export function mount(el, { FroalaEditor, key, editor, view, adapters, libs, cdn, googleFonts, stickyUnder, activity } = {}) {
-  if (!el || el.nodeType !== 1) throw new TypeError('@froala/preset-advanced: mount(el, options) takes the element to build the window in.');
-  if (!FroalaEditor && cdn !== true) throw new TypeError('@froala/preset-advanced: mount(el, { FroalaEditor }) takes the FroalaEditor class from froala-editor, or cdn: true to load Froala from jsDelivr.');
+  if (!el || el.nodeType !== 1) throw new TypeError('__PACKAGE__: mount(el, options) takes the element to build the window in.');
+  if (!FroalaEditor && cdn !== true) throw new TypeError('__PACKAGE__: mount(el, { FroalaEditor }) takes the FroalaEditor class from froala-editor, or cdn: true to load Froala from jsDelivr.');
   if (FroalaEditor) register(FroalaEditor, { libs, cdn });
   const s = make();
   el.innerHTML = windowHtml;

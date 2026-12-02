@@ -9,6 +9,7 @@
   "scripts": {
     "build": "npm run build --workspaces",
     "test": "npm test --workspaces",
+    "integrity": "node tools/build/integrity.mjs",
     "pack:check": "npm run pack:check --workspaces"
   }
 }

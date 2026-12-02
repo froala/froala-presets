@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-/* Refreshes src/shared/integrity.json: the sha384 checksum (Subresource Integrity) of every file the preset's loader can take
-   from a CDN (src/presets/shared/runtime/loader.js), so a browser refuses a file whose bytes are not the ones pinned.
+/* Refreshes shared/integrity.json: the sha384 checksum (Subresource Integrity) of every file a preset's loader can take from a
+   CDN (shared/runtime/loader.js), for every preset package in packages/, so a browser refuses a file whose bytes are not the
+   ones pinned. Each package's build takes only its own preset's share.
 
-     npm run integrity        (Node 18 or later: it uses fetch)
+     npm run integrity        at the repository root (Node 18 or later: it uses fetch)
 
-   Run it after the Froala version changes in src/shared/versions.json, after the preset names another Froala plugin, or after
-   the loader names another library file: npm run build stops while an address it needs has no checksum.
+   Run it after the Froala version changes in shared/versions.json, after a preset names another Froala plugin, after the
+   loader names another library file, or after adding a preset: npm run build stops while an address it needs has no checksum.
 
    Each file is hashed as the CDN serves it, and each hash rests on a second source: a jsDelivr file must equal the file in its
    npm package as published (registry.npmjs.org), so it is not one jsDelivr minified itself, and a cdnjs file must match the
@@ -14,11 +15,11 @@ import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { writeFileSync } from 'node:fs';
 import { relative } from 'node:path';
-import { ROOT, INTEGRITY, needed, froalaVersion } from './build.mjs';
+import { REPO, INTEGRITY, needed, manifest, presetPackages, froalaVersion } from './build.mjs';
 
-const NOTE = 'The sha384 checksum (Subresource Integrity) of every file the preset\'s loader can take from a CDN '
-  + '(src/presets/shared/runtime/loader.js), by its address. Written by npm run integrity (scripts/integrity.mjs), never by hand; '
-  + 'npm run build fills the preset\'s share into the loader and stops when an address has none.';
+const NOTE = 'The sha384 checksum (Subresource Integrity) of every file a preset\'s loader can take from a CDN '
+  + '(shared/runtime/loader.js), by its address, for every preset package. Written by npm run integrity (tools/build/integrity.mjs), '
+  + 'never by hand; each package\'s npm run build fills its preset\'s share into the loader and stops when an address has none.';
 const HEADERS = { 'User-Agent': 'froala-presets integrity' };
 
 const sri = (data, algo = 'sha384') => `${algo}-` + createHash(algo).update(data).digest('base64');
@@ -78,14 +79,15 @@ async function secondSource(url, data) {
 async function main() {
   if (typeof fetch !== 'function') throw new Error('npm run integrity needs Node 18 or later (fetch).');
   const files = {};
-  for (const url of needed()) {
+  const urls = [...new Set(presetPackages().flatMap(pkg => needed(manifest(pkg))))];
+  for (const url of urls) {
     const data = await fetchBytes(url);
     files[url] = sri(data);
     console.log(`${files[url].slice(0, 20)}…  ${(await secondSource(url, data)).padEnd(14)}  ${url}`);
   }
   const sorted = Object.fromEntries(Object.keys(files).sort().map(k => [k, files[k]]));
   writeFileSync(INTEGRITY, JSON.stringify({ note: NOTE, froala: froalaVersion(), files: sorted }, null, 2) + '\n', 'utf8');
-  console.log(`${relative(ROOT, INTEGRITY)}, ${Object.keys(files).length} files`);
+  console.log(`${relative(REPO, INTEGRITY)}, ${Object.keys(files).length} files`);
 }
 
 main().catch(e => { console.error(e.message || e); process.exit(1); });

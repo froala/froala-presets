@@ -1,23 +1,46 @@
 #!/usr/bin/env node
-/* Builds @froala/preset-advanced: writes dist/ from the sources in src/.
+/* Builds one preset package: writes packages/preset-<slug>/dist/ from the package's own sources and the shared ones.
 
-     npm run build
+     npm run build                              in a package folder (its script runs this file)
+     node tools/build/build.mjs <package dir>   from anywhere
 
-   Everything the build reads lives inside this package, so it builds on its own with Node and nothing else:
+   A preset package holds only what is its own, in src/:
 
-     src/entry.js                   the package's entry; the build fills in its {{PLACEHOLDERS}} and writes dist/index.js
-     src/index.d.ts                 the types, copied to dist/index.d.ts
-     src/presets/advanced/          the Advanced preset: manifest (preset.json), window markup, config (preset.js), styles, data
-     src/presets/shared/            the code every preset shares: runtime/, compat.js, extensions/ and shell/
-     src/shared/versions.json       the Froala version the preset runs (the peerDependency is checked against it)
-     src/shared/integrity.json      the sha384 checksum of every file the loader can take from a CDN (npm run integrity)
-     src/shared/toolbar-order.json  the toolbar order froalaToolbar() sorts buttons by
-     src/blocks/toolbar.js          froalaToolbar(), filled with that order
-     src/site/home.css              the froala.com home page styles the window takes its look from (siteCss below)
+     src/preset.json   the manifest (below): which shared extensions and shell modules this preset loads, in which order
+     src/preset.js     the preset's config, FroalaShell.preset(slug, needs, ctx => config)
+     src/window.html   the window's markup, plus styles/, data/ and any other files the manifest names
+     src/index.d.ts    the package's types, copied to dist/index.d.ts
+     src/entry.js      optional: the package's own entry, instead of shared/entry/entry.js
+
+   Everything presets share lives once, in shared/ at the repository root, and a package's build takes only what its manifest
+   names from it:
+
+     shared/runtime/              always: DOM helpers, the CDN loader, Markdown, state
+     shared/compat.js             always: Froala fixes for the whole page
+     shared/extensions/           kit.js and icons.js first, install.js last, and between them the manifest's extensions
+     shared/shell/                shell.js (the registry) and the manifest's shell modules, core first, with their .css
+     shared/entry/entry.js        the package entry: register, options, mount; __PACKAGE__ becomes the package's name
+     shared/blocks/toolbar.js     froalaToolbar(), filled with shared/toolbar-order.json
+     shared/site/home.css         the froala.com home page styles the window takes its look from (siteCss below)
+     shared/versions.json         the Froala version every preset runs; each package's peerDependency is checked against it
+     shared/integrity.json        the sha384 checksum of every CDN file a preset's loader can ask for (npm run integrity at
+                                  the root); each build takes only its preset's share and stops when one is missing
+
+   The manifest's keys (shared/PRESETS.md explains them):
+
+     slug        the preset's slug; the package folder is preset-<slug>
+     name        the product's name
+     window      the window's markup, an HTML file in src/
+     styles      the window's style sheets in cascade order, paths from src/
+     extensions  shared extensions to install, file names in shared/extensions without .js, in load order
+     shell       shared shell modules, file names in shared/shell without .js, in start order (core first)
+     config      the preset's config, usually preset.js
+     app         the preset's own modules, paths from src/, which start after the shell's, in this order
+     fills       placeholders in the window ({{NAME}}) and the file each one is filled from; an SVG becomes a data: address
 
    dist/ gets:
 
-     index.js     src/entry.js with the four scripts (runtime, compat, extensions, shell) inside make(), each in a scope of its
+     index.js     the entry with the four scripts (runtime, compat, extensions, shell) inside make(), each in a scope of its
                   own, so importing the module runs nothing; the names they share move from window to scope, and each move is
                   counted, so a source that changes them fails here and says which
      index.d.ts   src/index.d.ts
@@ -26,27 +49,26 @@
      window.html  the window's markup
 
    A port of tools/build_preset.py --package from the froala-redesign-2026 repository: given the same sources it writes the
-   same bytes. */
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+   same bytes, apart from the header comments. */
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = join(ROOT, 'src');
-export const PRESETS = join(SRC, 'presets');
-export const SHARED = join(PRESETS, 'shared');
-export const VERSIONS = join(SRC, 'shared', 'versions.json');
-export const INTEGRITY = join(SRC, 'shared', 'integrity.json');
-const ORDER_FILE = join(SRC, 'shared', 'toolbar-order.json');
-const TOOLBAR_JS = join(SRC, 'blocks', 'toolbar.js');
-const HOME_CSS = join(SRC, 'site', 'home.css');
-const SLUG = 'advanced';
+export const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+export const SHARED = join(REPO, 'shared');
+export const PACKAGES = join(REPO, 'packages');
+export const VERSIONS = join(SHARED, 'versions.json');
+export const INTEGRITY = join(SHARED, 'integrity.json');
+const ORDER_FILE = join(SHARED, 'toolbar-order.json');
+const TOOLBAR_JS = join(SHARED, 'blocks', 'toolbar.js');
+const HOME_CSS = join(SHARED, 'site', 'home.css');
+const SHARED_ENTRY = join(SHARED, 'entry', 'entry.js');
 
 const KEYS = new Set(['slug', 'name', 'window', 'styles', 'extensions', 'shell', 'config', 'app', 'fills']);
 const RUNTIME = ['dom', 'loader', 'markdown', 'state', 'runtime'];
 const EXT_FIRST = ['kit', 'icons'], EXT_LAST = ['install'];
 
-const rel = p => relative(ROOT, p);
+export const rel = p => relative(REPO, p);
 export const read = p => readFileSync(p, 'utf8');
 const fail = msg => { const e = new Error(msg); e.build = true; throw e; };
 const assert = (ok, msg) => { if (!ok) fail(msg); };
@@ -68,15 +90,20 @@ function fill(text, values) {
   return text;
 }
 
+/* Every preset package in the repository: packages/preset-<slug> with a src/preset.json. */
+export const presetPackages = () => existsSync(PACKAGES)
+  ? readdirSync(PACKAGES).filter(d => d.startsWith('preset-') && existsSync(join(PACKAGES, d, 'src', 'preset.json'))).sort().map(d => join(PACKAGES, d))
+  : [];
+
 /* ----- The manifest ----- */
 
-function manifest(slug) {
-  const folder = join(PRESETS, slug), path = join(folder, 'preset.json');
-  if (!existsSync(path)) fail(`No preset '${slug}': ${rel(path)} is missing.`);
+export function manifest(pkg) {
+  const folder = join(pkg, 'src'), path = join(folder, 'preset.json');
+  if (!existsSync(path)) fail(`${rel(pkg)} has no src/preset.json, the preset's manifest.`);
   const m = JSON.parse(read(path));
   const unknown = Object.keys(m).filter(k => !KEYS.has(k) && k !== 'comment');
   if (unknown.length) fail(`${rel(path)}: unknown keys ${unknown.sort()}. The keys are ${[...KEYS].sort()}.`);
-  if (m.slug !== slug) fail(`${rel(path)}: slug is '${m.slug}', the folder is '${slug}'.`);
+  if (`preset-${m.slug}` !== basename(pkg)) fail(`${rel(path)}: slug is '${m.slug}', the package folder is '${basename(pkg)}' (preset-<slug>).`);
   for (const key of ['window', 'config']) {
     if (!m[key] || !existsSync(join(folder, m[key]))) fail(`${rel(path)}: ${key} ${m[key]} does not exist.`);
   }
@@ -85,10 +112,10 @@ function manifest(slug) {
     for (const f of m[key] || []) if (!existsSync(join(folder, f))) fail(`${rel(path)}: ${key} lists ${f}, which does not exist.`);
   }
   for (const n of m.extensions || []) {
-    if (!existsSync(join(SHARED, 'extensions', `${n}.js`))) fail(`${rel(path)}: extension ${n} is not in src/presets/shared/extensions.`);
+    if (!existsSync(join(SHARED, 'extensions', `${n}.js`))) fail(`${rel(path)}: extension ${n} is not in shared/extensions.`);
   }
   for (const n of m.shell) {
-    if (!existsSync(join(SHARED, 'shell', `${n}.js`))) fail(`${rel(path)}: shell module ${n} is not in src/presets/shared/shell.`);
+    if (!existsSync(join(SHARED, 'shell', `${n}.js`))) fail(`${rel(path)}: shell module ${n} is not in shared/shell.`);
   }
   m.folder = folder;
   return m;
@@ -130,7 +157,7 @@ function noScriptEnd(name, code) {
   return code;
 }
 
-/* ----- Subresource Integrity: the CDN addresses the loader can ask for (scripts/integrity.mjs writes their checksums) ----- */
+/* ----- Subresource Integrity: the CDN addresses a preset's loader can ask for (tools/build/integrity.mjs writes the table) ----- */
 
 const CDN_URL = /'(https:\/\/(?:cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)\/[^'\s$`]+)'/g;
 const BASE_FILE = /'((?:css|js)\/[\w./-]+\.min\.(?:css|js))'/g;
@@ -144,15 +171,14 @@ const groups = (re, text, i = 1) => [...text.matchAll(re)].map(x => x[i]);
 export const froalaVersion = () => JSON.parse(read(VERSIONS)).froala;
 
 /* The froala object of a preset's config ({ core: [...], coreCss: [...], ... }), read from its source. */
-function froalaLists(slug) {
-  const m = JSON.parse(read(join(PRESETS, slug, 'preset.json')));
-  const code = read(join(PRESETS, slug, m.config));
+function froalaLists(m) {
+  const code = read(join(m.folder, m.config));
   const starts = [...code.matchAll(/\bfroala\s*[:=]\s*\{/g)].map(x => x.index + x[0].length);
-  assert(starts.length === 1, `src/presets/${slug}/${m.config}: ${starts.length} froala objects, the loader takes one`);
+  assert(starts.length === 1, `${rel(join(m.folder, m.config))}: ${starts.length} froala objects, the loader takes one`);
   let depth = 1, i = starts[0];
   while (depth) { depth += { '{': 1, '}': -1 }[code[i]] || 0; i += 1; }
   const block = code.slice(starts[0], i - 1);
-  assert(!block.replace(/\/\*[\s\S]*?\*\//g, '').includes('styles'), `${slug}: froala.styles names addresses the integrity table does not read yet`);
+  assert(!block.replace(/\/\*[\s\S]*?\*\//g, '').includes('styles'), `${m.slug}: froala.styles names addresses the integrity table does not read yet`);
   const lists = {};
   for (const [, k, v] of block.matchAll(LIST)) lists[k] = groups(/'([^']+)'/g, v);
   return lists;
@@ -161,31 +187,31 @@ function froalaLists(slug) {
 export const froalaUrl = (path, version) => `https://cdn.jsdelivr.net/npm/froala-editor@${version || froalaVersion()}/${path}`;
 
 /* Every CDN address the loader can ask for in this preset, in a stable order. */
-export function needed(slug = SLUG) {
+export function needed(m) {
   const loader = read(join(SHARED, 'runtime', 'loader.js'));
   const paths = [...groups(BASE_FILE, loader),
-    ...Object.entries(froalaLists(slug)).flatMap(([k, names]) => names.map(n => PATHS[k].replace('{}', n)))];
+    ...Object.entries(froalaLists(m)).flatMap(([k, names]) => names.map(n => PATHS[k].replace('{}', n)))];
   return unique([...paths.map(p => froalaUrl(p)), ...groups(CDN_URL, loader)]);
 }
 
-function checksumsFor(slug) {
+function checksumsFor(m) {
   const have = existsSync(INTEGRITY) ? JSON.parse(read(INTEGRITY)).files : {};
-  const missing = needed(slug).filter(u => !(u in have));
-  assert(!missing.length, `${missing.length} CDN addresses have no checksum in src/shared/integrity.json, the first ${missing[0]}. Run npm run integrity.`);
-  return Object.fromEntries(needed(slug).map(u => [u, have[u]]));
+  const missing = needed(m).filter(u => !(u in have));
+  assert(!missing.length, `${missing.length} CDN addresses have no checksum in shared/integrity.json, the first ${missing[0]}. Run npm run integrity at the repository root.`);
+  return Object.fromEntries(needed(m).map(u => [u, have[u]]));
 }
 
-/* ----- The toolbar order (froalaToolbar() in src/blocks/toolbar.js) ----- */
+/* ----- The toolbar order (froalaToolbar() in shared/blocks/toolbar.js) ----- */
 
 const OWN_CMDS = new Set(['zoom', 'fontSizeDown', 'fontSizeUp', 'todoList', 'mergeField', 'insertToc', 'showBlocks', 'insertTemplate']);
 const FROALA_CMD = { spacing: 'lineHeight' };
 const COLLAB_CMDS = new Set(['collabAddComment', 'collabMode', 'collabPanel', 'collabPresence', 'versionControl', 'autoSaveStatus']);
 
-/* A constant from the preset's source: a plain literal (arrays of strings), read as data. */
-function jsConst(src, name) {
+/* A constant from the preset's config when it has one: a plain literal (arrays of strings), read as data. */
+function jsConst(src, name, where) {
   const m = new RegExp(`const ${name} = ([\\s\\S]*?);\\n`).exec(src);
-  assert(m, `${name} is not in src/presets/advanced/preset.js`);
-  assert(/^[\s\w'",[\]|-]*$/.test(m[1]), `${name} in src/presets/advanced/preset.js is no longer a plain list of names`);
+  if (!m) return null;
+  assert(/^[\s\w'",[\]|-]*$/.test(m[1]), `${name} in ${where} is no longer a plain list of names`);
   return JSON.parse(m[1].replace(/'/g, '"').replace(/,(\s*\])/g, '$1'));
 }
 
@@ -193,16 +219,17 @@ const onFroala = (rows, collab = true) => rows
   .map(g => g.filter(c => !OWN_CMDS.has(c) && (collab || !COLLAB_CMDS.has(c))).map(c => FROALA_CMD[c] || c))
   .filter(g => g.length);
 
-/* The order and its phone groups, the Demo's toolbar on Froala's own buttons, and the Simple toolbar. */
-function toolbarClient() {
-  const data = JSON.parse(read(ORDER_FILE)), src = read(join(PRESETS, 'advanced', 'preset.js'));
-  return { order: data.order, phone: data.phone, standard: onFroala(jsConst(src, 'DOCS_ROW'), false), simple: jsConst(src, 'SIMPLE_ROW') };
+/* The order and its phone groups, and the defaults froalaToolbar() gives with no buttons: the preset's main toolbar on Froala's
+   own buttons (DOCS_ROW) and its Simple toolbar (SIMPLE_ROW), when its config defines them. */
+function toolbarClient(m) {
+  const data = JSON.parse(read(ORDER_FILE)), where = rel(join(m.folder, m.config)), src = read(join(m.folder, m.config));
+  return { order: data.order, phone: data.phone, standard: onFroala(jsConst(src, 'DOCS_ROW', where) || [], false), simple: jsConst(src, 'SIMPLE_ROW', where) || [] };
 }
 
 /* ----- The preset's parts ----- */
 
-function build(slug) {
-  const m = manifest(slug), own = r => read(join(m.folder, r));
+function build(m) {
+  const own = r => read(join(m.folder, r));
   const fills = Object.fromEntries(Object.entries(m.fills || {}).map(([k, v]) => [k, asFill(join(m.folder, v))]));
   /* Fills fill one another first (the cover goes into the sample document), then the window. */
   for (const k of Object.keys(fills)) {
@@ -215,16 +242,15 @@ function build(slug) {
   const runtime = RUNTIME.map(n => leadCommentOff(read(join(SHARED, 'runtime', `${n}.js`)))).join('');
   const shellCss = n => join(SHARED, 'shell', `${n}.css`);
   return {
-    manifest: m,
     window,
     styles: ['shell', ...m.shell].filter(n => existsSync(shellCss(n))).map(n => leadCommentOff(read(shellCss(n)))).join('')
       + (m.styles || []).map(f => leadCommentOff(own(f))).join(''),
-    runtime: noScriptEnd('runtime', fill(runtime, { FROALA_VERSION: froalaVersion(), INTEGRITY: JSON.stringify(checksumsFor(slug)) })),
+    runtime: noScriptEnd('runtime', fill(runtime, { FROALA_VERSION: froalaVersion(), INTEGRITY: JSON.stringify(checksumsFor(m)) })),
     compat: noScriptEnd('compat.js', read(join(SHARED, 'compat.js'))),
     extensions: noScriptEnd('extensions', extFiles(m).map(n => read(join(SHARED, 'extensions', `${n}.js`))).join('')),
     shell: noScriptEnd('shell', ['shell', ...m.shell].map(n => leadCommentOff(read(join(SHARED, 'shell', `${n}.js`)))).join('')
       + leadCommentOff(own(m.config)) + (m.app || []).map(f => leadCommentOff(own(f))).join('')
-      + `FroalaShell.uses(${JSON.stringify(slug)}, [${moduleNames(m).map(n => JSON.stringify(n)).join(', ')}]);\n`)
+      + `FroalaShell.uses(${JSON.stringify(m.slug)}, [${moduleNames(m).map(n => JSON.stringify(n)).join(', ')}]);\n`)
   };
 }
 
@@ -332,7 +358,7 @@ function siteCss(window, ownCss) {
   for (const [, name, value] of root.matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)) defined[name] = value;
   const used = unique(groups(/var\((--[\w-]+)/g, taken + own)).sort();
   const tokens = used.filter(n => n in defined).map(n => `${n}:${defined[n].trim()}`);
-  assert(tokens.some(t => t.startsWith('--font:')), 'src/site/home.css no longer sets --font on :root');
+  assert(tokens.some(t => t.startsWith('--font:')), 'shared/site/home.css no longer sets --font on :root');
   return `:where(:root){${tokens.join(';')}}\n${frames}${taken}\n`;
 }
 
@@ -344,10 +370,10 @@ function extensionCss(m) {
     const text = read(join(SHARED, 'extensions', `${name}.js`));
     const calls = count('\n' + text, '\n  define(');
     const found = [...text.matchAll(/^ {2}define\('(\w+)', \w+(?:,\s*(?:\/\*[\s\S]*?\*\/\s*)?(`[^`]*`|'[^'\\]*'))?\);/gm)];
-    assert(found.length === calls, `src/presets/shared/extensions/${name}.js: a define() call whose CSS the build cannot read`);
+    assert(found.length === calls, `shared/extensions/${name}.js: a define() call whose CSS the build cannot read`);
     for (const [, ext, quoted = ''] of found) {
       const css = quoted.slice(1, -1);
-      assert(!css.includes('${') && !css.includes('\\'), `src/presets/shared/extensions/${name}.js: ${ext} builds its CSS; the package needs it as plain text`);
+      assert(!css.includes('${') && !css.includes('\\'), `shared/extensions/${name}.js: ${ext} builds its CSS; the package needs it as plain text`);
       if (css) out.push(`/* ${ext} */\n${css}\n`);
     }
   }
@@ -356,12 +382,13 @@ function extensionCss(m) {
 
 /* ----- dist/ ----- */
 
-export function buildPackage(slug = SLUG) {
-  const meta = JSON.parse(read(join(ROOT, 'package.json')));
-  const p = build(slug);
+export function buildPackage(pkg) {
+  const meta = JSON.parse(read(join(pkg, 'package.json')));
+  const m = manifest(pkg);
+  const p = build(m);
   const version = /(\d+)\.(\d+)\.\d+/.exec(froalaVersion());
-  const peer = meta.peerDependencies['froala-editor'];
-  assert(peer === `${version[1]}.${version[2]}.x`, `package.json: froala-editor ${peer}, the preset runs ${version[0]} (src/shared/versions.json)`);
+  const peer = (meta.peerDependencies || {})['froala-editor'];
+  assert(peer === `${version[1]}.${version[2]}.x`, `${rel(join(pkg, 'package.json'))}: froala-editor ${peer}, the presets run ${version[0]} (shared/versions.json)`);
   const parts = ['runtime', 'compat', 'extensions', 'shell'].map(part => {
     let code = p[part];
     for (const [where, from, to, times] of SCOPE_MOVES) {
@@ -376,32 +403,33 @@ export function buildPackage(slug = SLUG) {
   const asJs = v => replaceAll(JSON.stringify(v), '<', '\\u003c');
   const toolbar = leadCommentOff(read(TOOLBAR_JS));
   const windowHtml = p.window.trim() + '\n';
-  const extCss = extensionCss(p.manifest);
-  const entry = leadCommentOff(read(join(SRC, 'entry.js')));
-  const head = `/* ${meta.name} ${meta.version}. Built by scripts/build.mjs (npm run build) from src/; edit the sources and build\n`
-    + '   again, never this file (README.md). */\n';
+  const extCss = extensionCss(m);
+  const entryFile = existsSync(join(m.folder, 'entry.js')) ? join(m.folder, 'entry.js') : SHARED_ENTRY;
+  const entry = replaceAll(leadCommentOff(read(entryFile)), '__PACKAGE__', meta.name);
+  const head = `/* ${meta.name} ${meta.version}. Built by tools/build/build.mjs (npm run build) from ${rel(m.folder)} and shared/;\n`
+    + '   edit the sources and build again, never this file. */\n';
   const index = head + fill(entry, {
-    SLUG: JSON.stringify(slug), VERSION: JSON.stringify(meta.version), WINDOW: JSON.stringify(windowHtml),
-    TOOLBAR: rstripNl(fill(toolbar, { TOOLBAR: asJs(toolbarClient()) })), PARTS: rstripNl(parts.join(''))
+    SLUG: JSON.stringify(m.slug), VERSION: JSON.stringify(meta.version), WINDOW: JSON.stringify(windowHtml),
+    TOOLBAR: rstripNl(fill(toolbar, { TOOLBAR: asJs(toolbarClient(m)) })), PARTS: rstripNl(parts.join(''))
   });
-  const styles = `/* ${meta.name} ${meta.version}: the window's styles and the extensions' CSS, built by scripts/build.mjs.\n`
+  const styles = `/* ${meta.name} ${meta.version}: the window's styles and the extensions' CSS, built by tools/build/build.mjs.\n`
     + "   Import it once, after Froala's own CSS. What the window takes from the froala.com home page styles comes first. */\n"
     + siteCss(windowHtml, p.styles + extCss) + p.styles + extCss;
-  const dist = join(ROOT, 'dist');
+  const dist = join(pkg, 'dist');
   mkdirSync(dist, { recursive: true });
   const files = {
     'index.js': index,
-    'index.d.ts': read(join(SRC, 'index.d.ts')),
+    'index.d.ts': read(join(m.folder, 'index.d.ts')),
     'styles.css': styles,
-    'window.html': `<!-- The window of ${meta.name} ${meta.version}, built by scripts/build.mjs. -->\n` + windowHtml
+    'window.html': `<!-- The window of ${meta.name} ${meta.version}, built by tools/build/build.mjs. -->\n` + windowHtml
   };
   for (const [name, text] of Object.entries(files)) writeFileSync(join(dist, name), text, 'utf8');
   return { dist, sizes: Object.fromEntries(Object.entries(files).map(([n, t]) => [n, Buffer.byteLength(t, 'utf8')])) };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   try {
-    const { dist, sizes } = buildPackage();
+    const { dist, sizes } = buildPackage(resolve(process.argv[2] || process.cwd()));
     console.log(`${rel(dist)}: ` + Object.entries(sizes).map(([n, s]) => `${n} ${s.toLocaleString('en-US')} bytes`).join(', '));
   } catch (e) {
     console.error(e.build ? `build failed: ${e.message}` : e);
